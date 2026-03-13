@@ -1,0 +1,2041 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>EduGuardian — Interactive Prototype v4</title>
+<link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:ital,wght@0,300;0,400;0,500;0,600;0,700;0,800;1,400&family=Instrument+Serif:ital@0;1&display=swap" rel="stylesheet">
+<style>
+/* ═══════════════ TOKENS ═══════════════ */
+:root{
+  --teal:#1a9e8f;--teal-d:#0d7a6d;--teal-l:#e8f7f5;--teal-m:#b2e0da;
+  --amber:#d97706;--amber-l:#fef3c7;--amber-d:#92400e;
+  --red:#dc2626;--red-l:#fef2f2;
+  --blue:#3b6fba;--blue-l:#eaf1fb;
+  --green:#16a34a;--green-l:#dcfce7;
+  --coral:#dc6343;--coral-l:#fdecea;
+  --purple:#7c5cbf;--purple-l:#f3eeff;
+  --text:#1e293b;--muted:#64748b;--border:#e2e8f0;
+  --bg:#f8fafc;--white:#fff;
+  --r:16px;--rs:10px;
+  --shadow:0 2px 12px rgba(0,0,0,.07);
+  --shadow-lg:0 12px 40px rgba(0,0,0,.14);
+}
+*{box-sizing:border-box;margin:0;padding:0;}
+body{
+  font-family:'Plus Jakarta Sans',sans-serif;
+  background:linear-gradient(160deg,#0d1b2a 0%,#112233 40%,#0d2a2a 100%);
+  min-height:100vh;display:flex;flex-direction:column;align-items:center;
+  padding:28px 16px 40px;color:var(--text);
+}
+.wrapper{display:flex;gap:28px;align-items:flex-start;max-width:1120px;width:100%;}
+.phone{
+  width:390px;min-width:390px;
+  background:#111827;border-radius:52px;padding:10px;
+  box-shadow:0 32px 80px rgba(0,0,0,.7),0 0 0 1px rgba(255,255,255,.06),inset 0 1px 0 rgba(255,255,255,.1);
+  position:sticky;top:24px;
+}
+.phone-inner{
+  background:var(--bg);border-radius:44px;height:810px;
+  overflow:hidden;position:relative;
+}
+.notch{
+  width:126px;height:34px;background:#111827;
+  border-radius:0 0 22px 22px;margin:0 auto 0;
+  position:absolute;top:0;left:50%;transform:translateX(-50%);
+  z-index:200;display:flex;align-items:center;justify-content:center;gap:8px;
+}
+.notch-cam{width:10px;height:10px;border-radius:50%;background:#1f2937;}
+.notch-pill{width:56px;height:4px;border-radius:2px;background:#1f2937;}
+.screen{
+  position:absolute;inset:0;display:none;flex-direction:column;
+  overflow:hidden;background:var(--bg);
+}
+.screen.show{display:flex;animation:fadeIn .22s ease;}
+@keyframes fadeIn{from{opacity:0;transform:translateX(18px)}to{opacity:1;transform:translateX(0)}}
+@keyframes slideUp{from{opacity:0;transform:translateY(24px)}to{opacity:1;transform:translateY(0)}}
+@keyframes pulse{0%,100%{transform:scale(1)}50%{transform:scale(1.05)}}
+.sbar{
+  height:48px;flex-shrink:0;display:flex;align-items:center;
+  justify-content:space-between;padding:12px 20px 0;font-size:12px;font-weight:700;
+  position:relative;z-index:10;
+}
+.sbar.dark{color:white;}
+.sbar.light{color:var(--text);}
+.sicons{display:flex;gap:3px;align-items:center;font-size:11px;}
+.tbar{
+  display:flex;align-items:center;gap:12px;padding:6px 16px 12px;
+  flex-shrink:0;
+}
+.tbar.border{border-bottom:1px solid var(--border);background:var(--white);}
+.tbar.transparent{background:transparent;}
+.back{
+  width:36px;height:36px;border-radius:50%;border:none;cursor:pointer;
+  display:flex;align-items:center;justify-content:center;font-size:18px;
+  flex-shrink:0;transition:all .15s;
+}
+.back.dark{background:rgba(255,255,255,.18);color:white;}
+.back.light{background:rgba(0,0,0,.07);color:var(--text);}
+.back:hover{opacity:.8;}
+.tbar-title{font-size:16px;font-weight:700;flex:1;}
+.tbar-title.dark{color:white;}
+.tbar-title.light{color:var(--text);}
+.scroll{flex:1;overflow-y:auto;padding-bottom:80px;}
+.scroll::-webkit-scrollbar{display:none;}
+.scroll.no-pad{padding-bottom:0;}
+.card{
+  background:var(--white);border-radius:var(--r);padding:16px;
+  margin:0 16px 12px;box-shadow:var(--shadow);border:1px solid var(--border);
+}
+.card.teal{border-left:4px solid var(--teal);}
+.card.amber{border-left:4px solid var(--amber);}
+.card.red{border-left:4px solid var(--red);}
+.card.blue{border-left:4px solid var(--blue);}
+.card.green{border-left:4px solid var(--green);}
+.card.clickable{cursor:pointer;transition:all .15s;}
+.card.clickable:hover{transform:translateY(-1px);box-shadow:var(--shadow-lg);}
+.badge{
+  display:inline-flex;align-items:center;gap:5px;
+  padding:4px 12px;border-radius:20px;font-size:11px;font-weight:700;
+  letter-spacing:.4px;text-transform:uppercase;
+}
+.badge.low{background:var(--green-l);color:var(--green);}
+.badge.amber{background:var(--amber-l);color:var(--amber);}
+.badge.high{background:var(--red-l);color:var(--red);}
+.prog{background:#e2e8f0;border-radius:4px;height:8px;overflow:hidden;margin-top:5px;}
+.prog-fill{height:100%;border-radius:4px;transition:width .5s ease;}
+.prog-teal{background:var(--teal);}
+.prog-amber{background:var(--amber);}
+.prog-red{background:var(--red);}
+.prog-blue{background:var(--blue);}
+.btn{
+  display:flex;align-items:center;justify-content:center;gap:8px;
+  padding:14px 22px;border-radius:var(--r);border:none;
+  font-family:inherit;font-size:14px;font-weight:700;
+  cursor:pointer;transition:all .18s;
+}
+.btn-full{width:100%;}
+.btn-primary{background:var(--teal);color:white;}
+.btn-primary:hover{background:var(--teal-d);transform:translateY(-1px);}
+.btn-secondary{background:var(--teal-l);color:var(--teal);border:1.5px solid var(--teal-m);}
+.btn-blue{background:var(--blue-l);color:var(--blue);}
+.btn-amber{background:var(--amber-l);color:var(--amber);}
+.btn-red{background:var(--red-l);color:var(--red);border:1.5px solid var(--red);}
+.btn-red-solid{background:var(--red);color:white;}
+.btn-outline{background:transparent;color:var(--text);border:1.5px solid var(--border);}
+.btn-sm{padding:9px 16px;font-size:12px;border-radius:var(--rs);}
+.btn-coral{background:var(--coral);color:white;}
+.igroup{margin:0 16px 14px;}
+.ilabel{font-size:11px;font-weight:700;color:var(--muted);margin-bottom:5px;display:block;letter-spacing:.3px;text-transform:uppercase;}
+.ifield{
+  width:100%;padding:13px 16px;border:1.5px solid var(--border);
+  border-radius:var(--rs);font-family:inherit;font-size:14px;
+  background:var(--white);color:var(--text);outline:none;transition:border-color .2s;
+}
+.ifield:focus{border-color:var(--teal);}
+.iselect{
+  width:100%;padding:13px 16px;border:1.5px solid var(--border);
+  border-radius:var(--rs);font-family:inherit;font-size:14px;
+  background:var(--white);color:var(--text);outline:none;
+  appearance:none;
+  background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='10' height='6'%3E%3Cpath fill='%2364748b' d='M0 0l5 6 5-6z'/%3E%3C/svg%3E");
+  background-repeat:no-repeat;background-position:right 14px center;
+}
+textarea.ifield{resize:none;}
+.shdr{padding:14px 16px 6px;display:flex;align-items:center;justify-content:space-between;}
+.shdr h3{font-size:14px;font-weight:700;}
+.shdr a{font-size:12px;color:var(--teal);font-weight:600;cursor:pointer;}
+.bnav{
+  position:absolute;bottom:0;left:0;right:0;height:72px;
+  background:var(--white);border-top:1px solid var(--border);
+  display:flex;align-items:center;justify-content:space-around;
+  padding:0 4px 8px;box-shadow:0 -4px 16px rgba(0,0,0,.05);
+  z-index:100;
+}
+.ni{
+  display:flex;flex-direction:column;align-items:center;gap:3px;
+  padding:6px 8px;border-radius:12px;cursor:pointer;
+  border:none;background:transparent;font-family:inherit;
+  transition:all .14s;min-width:48px;position:relative;
+}
+.ni:hover{background:var(--teal-l);}
+.ni.on{background:var(--teal-l);}
+.ni .ico{font-size:19px;line-height:1;}
+.ni .lbl{font-size:9px;font-weight:600;color:var(--muted);}
+.ni.on .lbl{color:var(--teal);}
+.notif-dot{
+  position:absolute;top:4px;right:6px;
+  min-width:16px;height:16px;border-radius:8px;
+  background:var(--red);color:white;font-size:9px;font-weight:700;
+  display:flex;align-items:center;justify-content:center;padding:0 3px;
+}
+.hero-hdr{
+  padding:24px 20px 28px;
+  background:linear-gradient(135deg,#1a9e8f,#1a6fa6);
+  position:relative;overflow:hidden;flex-shrink:0;
+}
+.hero-hdr::before{
+  content:'';position:absolute;width:220px;height:220px;border-radius:50%;
+  background:rgba(255,255,255,.06);top:-80px;right:-50px;pointer-events:none;
+}
+.hero-hdr h2{font-family:'Instrument Serif',serif;font-size:20px;color:white;margin-bottom:3px;}
+.hero-hdr p{font-size:12px;color:rgba(255,255,255,.75);}
+.stats{display:flex;gap:10px;padding:0 16px 12px;}
+.sc{flex:1;background:var(--white);border-radius:var(--rs);padding:12px;border:1px solid var(--border);text-align:center;}
+.sc .sv{font-size:20px;font-weight:800;font-family:'Instrument Serif',serif;}
+.sc .sl{font-size:9px;color:var(--muted);font-weight:600;margin-top:2px;text-transform:uppercase;letter-spacing:.4px;}
+.toggle-row{
+  display:flex;align-items:center;justify-content:space-between;
+  padding:14px 16px;background:var(--white);border-bottom:1px solid var(--border);
+}
+.tog{
+  width:44px;height:24px;border-radius:12px;background:#e2e8f0;
+  position:relative;cursor:pointer;transition:background .2s;flex-shrink:0;
+}
+.tog.on{background:var(--teal);}
+.tog::after{
+  content:'';position:absolute;top:2px;left:2px;
+  width:20px;height:20px;border-radius:50%;background:white;
+  transition:left .2s;box-shadow:0 1px 4px rgba(0,0,0,.2);
+}
+.tog.on::after{left:22px;}
+.tog.locked{opacity:.55;pointer-events:none;}
+.aitem{
+  display:flex;gap:12px;align-items:flex-start;
+  padding:14px 16px;background:var(--white);
+  border-bottom:1px solid var(--border);cursor:pointer;
+  transition:background .12s;
+}
+.aitem:hover{background:#f8fafc;}
+.adot{width:9px;height:9px;border-radius:50%;flex-shrink:0;margin-top:5px;}
+.rcard{
+  background:var(--white);border-radius:var(--r);margin:0 16px 12px;
+  padding:16px;border:2px solid var(--border);cursor:pointer;
+  display:flex;align-items:center;gap:14px;transition:all .18s;
+}
+.rcard:hover{border-color:var(--teal);box-shadow:0 4px 20px rgba(26,158,143,.15);}
+.rcard .ric{width:52px;height:52px;border-radius:16px;display:flex;align-items:center;justify-content:center;font-size:26px;flex-shrink:0;}
+.rcard .rtitle{font-size:15px;font-weight:700;margin-bottom:3px;}
+.rcard .rsub{font-size:12px;color:var(--muted);}
+.citem{
+  display:flex;align-items:flex-start;gap:12px;
+  padding:14px 16px;background:var(--white);border-bottom:1px solid var(--border);
+  cursor:pointer;
+}
+.ccheck{
+  width:20px;height:20px;border-radius:6px;border:2px solid var(--border);
+  flex-shrink:0;display:flex;align-items:center;justify-content:center;
+  cursor:pointer;transition:all .14px;margin-top:2px;
+}
+.ccheck.on{background:var(--teal);border-color:var(--teal);}
+.ccheck.on::after{content:'✓';color:white;font-size:12px;font-weight:700;}
+.ccheck.locked{background:var(--teal);border-color:var(--teal);opacity:.6;}
+.ccheck.locked::after{content:'✓';color:white;font-size:12px;font-weight:700;}
+.mrow{display:flex;gap:8px;margin:7px 16px;align-items:flex-end;}
+.mrow.out{flex-direction:row-reverse;}
+.mbub{max-width:72%;padding:10px 14px;border-radius:16px;font-size:13px;line-height:1.5;}
+.mbub.in{background:var(--white);border:1px solid var(--border);border-bottom-left-radius:4px;}
+.mbub.out{background:var(--teal);color:white;border-bottom-right-radius:4px;}
+.mav{width:30px;height:30px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:11px;font-weight:700;color:white;flex-shrink:0;}
+.otp-wrap{display:flex;gap:10px;justify-content:center;margin:16px 0;}
+.obox{
+  width:50px;height:54px;border:2px solid var(--border);border-radius:12px;
+  font-size:22px;font-weight:800;text-align:center;font-family:inherit;
+  color:var(--text);background:var(--white);outline:none;transition:border-color .2s;
+}
+.obox:focus{border-color:var(--teal);}
+.slot-grid{display:grid;grid-template-columns:1fr 1fr;gap:8px;padding:0 16px 12px;}
+.slot{
+  padding:11px 10px;border-radius:10px;border:1.5px solid var(--border);
+  background:var(--white);font-family:inherit;font-size:13px;font-weight:600;
+  cursor:pointer;transition:all .14s;color:var(--text);text-align:center;
+}
+.slot:hover,.slot.sel{background:var(--teal);color:white;border-color:var(--teal);}
+.slot.booked{background:#f1f5f9;color:#94a3b8;cursor:not-allowed;text-decoration:line-through;}
+.slot.blocked{background:#fef2f2;color:#dc2626;cursor:not-allowed;border-color:var(--red);}
+.week{display:flex;gap:6px;padding:0 16px 12px;overflow-x:auto;}
+.day{
+  min-width:46px;padding:8px 6px;border-radius:10px;
+  border:1.5px solid var(--border);background:var(--white);
+  text-align:center;cursor:pointer;transition:all .14s;font-family:inherit;
+}
+.day.sel{background:var(--teal);border-color:var(--teal);color:white;}
+.day.has{border-color:var(--amber);}
+.day.unavail{background:#f1f5f9;color:#94a3b8;border-color:var(--border);}
+.day .dn{font-size:15px;font-weight:800;display:block;}
+.day .dl{font-size:9px;font-weight:600;display:block;margin-top:1px;opacity:.65;}
+.ccrd{
+  background:var(--white);border-radius:var(--r);margin:0 16px 12px;
+  border:2px solid var(--border);overflow:hidden;cursor:pointer;transition:all .18s;
+}
+.ccrd:hover{border-color:var(--teal);box-shadow:var(--shadow-lg);}
+.ccrd.rec{border-color:var(--teal);}
+.cch{background:var(--teal-l);padding:12px 14px;display:flex;align-items:center;gap:12px;}
+.cav{width:44px;height:44px;border-radius:50%;background:var(--teal);color:white;display:flex;align-items:center;justify-content:center;font-size:15px;font-weight:700;flex-shrink:0;}
+.sitem{
+  display:flex;align-items:center;gap:12px;
+  padding:13px 16px;background:var(--white);border-bottom:1px solid var(--border);cursor:pointer;
+}
+.sav{width:40px;height:40px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:14px;font-weight:700;color:white;flex-shrink:0;}
+.mcrd{
+  background:var(--white);border-radius:var(--r);margin:0 16px 10px;padding:14px;border:1.5px solid var(--border);
+}
+.mcrd.warn{border-color:var(--amber);}
+.mcrd.crit{border-color:var(--red);}
+.istrip{
+  margin:0 16px 12px;border-radius:var(--rs);padding:11px 14px;font-size:12px;line-height:1.6;
+}
+.istrip.teal{background:var(--teal-l);color:var(--teal-d);}
+.istrip.amber{background:var(--amber-l);color:var(--amber-d);}
+.istrip.red{background:var(--red-l);color:var(--red);}
+.istrip.blue{background:var(--blue-l);color:var(--blue);}
+.success-icon{width:80px;height:80px;border-radius:50%;background:var(--green-l);display:flex;align-items:center;justify-content:center;font-size:36px;margin:0 auto 16px;}
+.parent-big{width:110px;height:110px;border-radius:50%;margin:0 auto 14px;display:flex;align-items:center;justify-content:center;font-size:44px;border:6px solid;}
+.pbs-good{background:var(--green-l);border-color:var(--green);}
+.pbs-warn{background:var(--amber-l);border-color:var(--amber);}
+.pbs-crit{background:var(--red-l);border-color:var(--red);}
+.barchart{display:flex;align-items:flex-end;gap:4px;height:64px;padding:0 16px 8px;}
+.bar{flex:1;border-radius:4px 4px 0 0;}
+.pcard{
+  display:flex;align-items:center;gap:12px;padding:14px 16px;
+  background:var(--white);border-bottom:1px solid var(--border);
+  cursor:pointer;transition:background .12s;
+}
+.pcard:hover{background:#f8fafc;}
+.pico{width:44px;height:44px;border-radius:12px;display:flex;align-items:center;justify-content:center;font-size:22px;flex-shrink:0;}
+.wcrd{
+  display:flex;align-items:center;gap:12px;padding:14px 16px;
+  background:var(--white);border-bottom:1px solid var(--border);cursor:pointer;transition:all .14s;
+}
+.wcrd:hover{background:#f8fafc;}
+.urg-row{display:flex;gap:8px;padding:0 16px 12px;}
+.urb{flex:1;padding:10px 6px;border-radius:10px;border:1.5px solid var(--border);background:var(--white);font-family:inherit;font-size:11px;font-weight:700;cursor:pointer;transition:all .14s;text-align:center;color:var(--muted);}
+.urb.low.sel{background:var(--green-l);border-color:var(--green);color:var(--green);}
+.urb.med.sel{background:var(--amber-l);border-color:var(--amber);color:var(--amber);}
+.urb.high.sel{background:var(--red-l);border-color:var(--red);color:var(--red);}
+.urb.crit.sel{background:var(--red);border-color:var(--red);color:white;}
+.qgrid{display:grid;grid-template-columns:1fr 1fr;gap:12px;padding:0 16px 12px;}
+.qbtn{
+  background:var(--white);border:1.5px solid var(--border);border-radius:var(--r);
+  padding:16px;cursor:pointer;text-align:left;transition:all .18s;font-family:inherit;
+}
+.qbtn:hover{border-color:var(--teal);box-shadow:0 4px 16px rgba(26,158,143,.12);}
+.qbtn .qi{font-size:26px;margin-bottom:7px;display:block;}
+.qbtn .qt{font-size:13px;font-weight:700;color:var(--text);display:block;}
+.qbtn .qs{font-size:11px;color:var(--muted);display:block;margin-top:2px;}
+.tag{display:inline-block;padding:3px 10px;border-radius:20px;font-size:10px;font-weight:700;letter-spacing:.3px;}
+.tag-student{background:#d4f5f0;color:#0a6e63;}
+.tag-lecturer{background:var(--blue-l);color:var(--blue);}
+.tag-counsellor{background:var(--amber-l);color:var(--amber);}
+.tag-parent{background:var(--coral-l);color:var(--coral);}
+.div-label{text-align:center;font-size:11px;color:var(--muted);padding:8px 0;font-weight:500;}
+.mbox{border-radius:8px;padding:8px;text-align:center;}
+.mbox .mv{font-size:17px;font-weight:800;}
+.mbox .ml{font-size:9px;color:var(--muted);margin-top:1px;}
+
+/* REMINDER PILL */
+.reminder-pill{
+  display:flex;align-items:center;gap:10px;
+  background:white;border-radius:12px;border:1.5px solid var(--teal-m);
+  padding:10px 14px;margin:0 16px 10px;
+  box-shadow:var(--shadow);
+}
+.reminder-pill .rtime{font-size:12px;font-weight:800;color:var(--teal);}
+.reminder-pill .rtxt{font-size:12px;color:var(--text);flex:1;}
+.reminder-pill .rdot{width:10px;height:10px;border-radius:50%;background:var(--teal);flex-shrink:0;}
+
+/* ANALYTICS FILTER BUTTONS */
+.filter-btn{
+  padding:8px 14px;border-radius:20px;font-size:11px;font-weight:700;
+  border:1.5px solid var(--border);background:white;
+  cursor:pointer;transition:all .14s;font-family:inherit;
+  white-space:nowrap;
+}
+.filter-btn.active{background:var(--teal);color:white;border-color:var(--teal);}
+.filter-btn:hover:not(.active){background:var(--teal-l);border-color:var(--teal);}
+
+/* CALENDAR GRID */
+.cal-grid{display:grid;grid-template-columns:repeat(7,1fr);gap:4px;padding:0 16px 12px;}
+.cal-cell{
+  aspect-ratio:1;border-radius:8px;display:flex;align-items:center;justify-content:center;
+  font-size:12px;font-weight:700;cursor:pointer;transition:all .14s;
+}
+.cal-cell.today{background:var(--teal);color:white;}
+.cal-cell.has-appt{background:var(--amber-l);color:var(--amber);}
+.cal-cell.blocked{background:var(--red-l);color:var(--red);}
+.cal-cell.empty{opacity:.3;}
+.cal-cell:hover:not(.today):not(.empty){background:var(--teal-l);}
+
+/* CRISIS CONTACTS */
+.crisis-contact{
+  display:flex;align-items:center;gap:14px;padding:16px;
+  background:white;border-radius:14px;margin:0 16px 10px;
+  border:2px solid var(--red-l);box-shadow:var(--shadow);
+}
+
+/* ═══════════════ RIGHT PANEL ═══════════════ */
+.panel{
+  flex:1;background:rgba(255,255,255,.05);border-radius:22px;padding:22px;
+  border:1px solid rgba(255,255,255,.09);color:rgba(255,255,255,.88);
+  max-height:810px;overflow-y:auto;
+}
+.panel::-webkit-scrollbar{display:none;}
+.panel h2{font-family:'Instrument Serif',serif;font-size:22px;color:white;margin-bottom:2px;}
+.panel .psub{font-size:12px;color:rgba(255,255,255,.42);margin-bottom:18px;}
+.psec{font-size:10px;font-weight:700;letter-spacing:2px;text-transform:uppercase;color:rgba(255,255,255,.3);margin:16px 0 8px;border-top:1px solid rgba(255,255,255,.07);padding-top:12px;}
+.pstep{
+  display:flex;gap:10px;align-items:flex-start;margin-bottom:8px;
+  padding:10px 12px;background:rgba(255,255,255,.04);border-radius:12px;
+  border:1px solid rgba(255,255,255,.07);cursor:pointer;transition:all .14s;
+}
+.pstep:hover{background:rgba(255,255,255,.09);}
+.pstep.cur{background:rgba(26,158,143,.18);border-color:rgba(26,158,143,.5);}
+.pstep .pnum{width:26px;height:26px;border-radius:50%;background:var(--teal);color:white;font-size:11px;font-weight:700;display:flex;align-items:center;justify-content:center;flex-shrink:0;}
+.pstep .ptitle{font-size:12px;font-weight:700;color:white;margin-bottom:2px;}
+.pstep .pdesc{font-size:11px;color:rgba(255,255,255,.5);line-height:1.5;}
+.pfooter{margin-top:18px;padding:12px;background:rgba(255,255,255,.04);border-radius:12px;border:1px solid rgba(255,255,255,.07);font-size:11px;color:rgba(255,255,255,.35);line-height:1.8;}
+
+/* ═══════════════ SPLASH SPECIFIC ═══════════════ */
+#scr_splash{background:linear-gradient(160deg,#0a1628,#1a9e8f 55%,#1d6fa6);}
+.splash-inner{flex:1;overflow-y:auto;display:flex;flex-direction:column;align-items:center;padding:44px 20px 20px;}
+/* LOGO */
+.logo-wrap{display:flex;flex-direction:column;align-items:center;margin-bottom:20px;}
+.logo-icon{
+  width:90px;height:90px;border-radius:28px;
+  background:rgba(255,255,255,.14);
+  border:2px solid rgba(255,255,255,.3);
+  display:flex;align-items:center;justify-content:center;
+  margin-bottom:12px;position:relative;overflow:hidden;
+  box-shadow:0 8px 32px rgba(0,0,0,.3);
+}
+.logo-icon svg{width:64px;height:64px;}
+.splash-title{font-family:'Instrument Serif',serif;font-size:30px;color:white;margin-bottom:4px;letter-spacing:-.5px;}
+.splash-sub{font-size:13px;color:rgba(255,255,255,.7);margin-bottom:28px;text-align:center;}
+.carousel{background:rgba(255,255,255,.1);border-radius:20px;padding:20px;margin-bottom:14px;width:100%;border:1px solid rgba(255,255,255,.14);text-align:center;min-height:120px;display:flex;flex-direction:column;align-items:center;justify-content:center;}
+.carousel .cico{font-size:32px;margin-bottom:10px;}
+.carousel h3{color:white;font-size:15px;font-weight:700;margin-bottom:6px;}
+.carousel p{color:rgba(255,255,255,.75);font-size:12px;line-height:1.6;}
+.dots{display:flex;gap:6px;justify-content:center;margin-bottom:20px;}
+.dot{width:7px;height:7px;border-radius:50%;background:rgba(255,255,255,.3);transition:all .2s;}
+.dot.on{background:white;width:18px;border-radius:3px;}
+.splash-btns{display:flex;flex-direction:column;gap:10px;width:100%;padding:0 0 20px;}
+</style>
+</head>
+<body>
+
+<div class="wrapper">
+
+<div class="phone">
+  <div class="phone-inner">
+    <div class="notch"><div class="notch-cam"></div><div class="notch-pill"></div><div class="notch-cam"></div></div>
+
+<!-- ═══ SPLASH (01) ═══ -->
+<div class="screen show" id="scr_splash">
+  <div class="splash-inner">
+    <div class="logo-wrap">
+      <div class="logo-icon">
+        <!-- SVG Logo: Student with calm mind / shield motif -->
+        <svg viewBox="0 0 64 64" fill="none" xmlns="http://www.w3.org/2000/svg">
+          <!-- Shield base -->
+          <path d="M32 4 L54 14 L54 36 Q54 52 32 60 Q10 52 10 36 L10 14 Z" fill="rgba(255,255,255,0.15)" stroke="rgba(255,255,255,0.5)" stroke-width="1.5"/>
+          <!-- Student head -->
+          <circle cx="32" cy="24" r="9" fill="white" opacity="0.9"/>
+          <!-- Graduation cap -->
+          <rect x="24" y="17" width="16" height="3" rx="1.5" fill="rgba(26,158,143,1)"/>
+          <rect x="30" y="14" width="4" height="5" rx="1" fill="rgba(26,158,143,1)"/>
+          <!-- Calm mind smile -->
+          <path d="M28 26 Q32 30 36 26" stroke="rgba(26,158,143,0.8)" stroke-width="1.8" stroke-linecap="round" fill="none"/>
+          <!-- Star sparkles (low stress) -->
+          <circle cx="20" cy="22" r="2" fill="rgba(255,255,255,0.6)"/>
+          <circle cx="44" cy="22" r="2" fill="rgba(255,255,255,0.6)"/>
+          <circle cx="17" cy="34" r="1.5" fill="rgba(255,255,255,0.4)"/>
+          <circle cx="47" cy="34" r="1.5" fill="rgba(255,255,255,0.4)"/>
+          <!-- Body -->
+          <path d="M22 40 Q22 33 32 33 Q42 33 42 40 L42 44 Q42 46 40 46 L24 46 Q22 46 22 44 Z" fill="white" opacity="0.8"/>
+        </svg>
+      </div>
+      <div class="splash-title">EduGuardian</div>
+      <div class="splash-sub">Protecting student well-being &amp; peace of mind</div>
+    </div>
+    <div class="carousel">
+      <div class="cico" id="cico">🎓</div>
+      <h3 id="ctitle">What is EduGuardian?</h3>
+      <p id="ctext">An institutional early detection system identifying students at risk of burnout and dropout before it's too late.</p>
+    </div>
+    <div class="dots"><div class="dot on" id="d0"></div><div class="dot" id="d1"></div><div class="dot" id="d2"></div><div class="dot" id="d3"></div></div>
+    <div class="splash-btns">
+      <button class="btn btn-primary btn-full" onclick="go('scr_roleSelect')">Get Started →</button>
+      <button class="btn btn-full" style="background:rgba(255,255,255,.12);color:white;border:1px solid rgba(255,255,255,.3);" onclick="go('scr_roleSelect')">I Already Have Access</button>
+      <button class="btn btn-full" style="background:rgba(255,255,255,.06);color:rgba(255,255,255,.7);border:1px solid rgba(255,255,255,.15);font-size:13px;" onclick="go('scr_parentReg')">I'm a Parent — Register</button>
+    </div>
+  </div>
+</div>
+
+<!-- ═══ ROLE SELECT (02) ═══ -->
+<div class="screen" id="scr_roleSelect">
+  <div class="sbar light"><span style="font-size:13px;font-weight:700;">9:41</span><span class="sicons">📶 🔋</span></div>
+  <div style="padding:18px 16px 10px;background:white;">
+    <div style="font-family:'Instrument Serif',serif;font-size:22px;">Who are you?</div>
+    <div style="font-size:12px;color:var(--muted);margin-top:3px;">Select your role to continue</div>
+  </div>
+  <div class="scroll no-pad" style="padding-bottom:20px;background:white;">
+    <div class="rcard" onclick="go('scr_loginStudent')" style="margin-top:12px;">
+      <div class="ric" style="background:#d4f5f0;">🎓</div>
+      <div><div class="rtitle">Student</div><div class="rsub">University credentials</div></div>
+      <div style="margin-left:auto;color:var(--muted);font-size:20px;">›</div>
+    </div>
+    <div class="rcard" onclick="go('scr_loginLecturer')">
+      <div class="ric" style="background:var(--blue-l);">👨‍🏫</div>
+      <div><div class="rtitle">Lecturer</div><div class="rsub">Staff email</div></div>
+      <div style="margin-left:auto;color:var(--muted);font-size:20px;">›</div>
+    </div>
+    <div class="rcard" onclick="go('scr_loginCounsellor')">
+      <div class="ric" style="background:var(--amber-l);">💬</div>
+      <div><div class="rtitle">Counsellor</div><div class="rsub">Counsellor ID</div></div>
+      <div style="margin-left:auto;color:var(--muted);font-size:20px;">›</div>
+    </div>
+    <div class="rcard" onclick="go('scr_loginParent')">
+      <div class="ric" style="background:var(--coral-l);">👨‍👩‍👧</div>
+      <div><div class="rtitle">Parent / Guardian</div><div class="rsub">Personal email</div></div>
+      <div style="margin-left:auto;color:var(--muted);font-size:20px;">›</div>
+    </div>
+    <div style="text-align:center;padding:16px;font-size:13px;color:var(--muted);">New student? <span style="color:var(--teal);font-weight:700;cursor:pointer;" onclick="go('scr_register')">Create Account</span></div>
+  </div>
+</div>
+
+<!-- ═══ STUDENT LOGIN (02a) ═══ -->
+<div class="screen" id="scr_loginStudent">
+  <div class="sbar dark" style="background:linear-gradient(135deg,#1a9e8f,#1d6fa6);"><span style="font-size:13px;font-weight:700;color:white;">9:41</span><span class="sicons" style="color:white;">📶 🔋</span></div>
+  <div style="background:linear-gradient(135deg,#1a9e8f,#1d6fa6);padding:14px 16px 36px;">
+    <div class="tbar transparent"><button class="back dark" onclick="go('scr_roleSelect')">‹</button></div>
+    <div style="text-align:center;"><div style="font-size:36px;margin-bottom:8px;">🎓</div><div style="font-family:'Instrument Serif',serif;font-size:22px;color:white;">Student Login</div><div style="font-size:12px;color:rgba(255,255,255,.7);margin-top:4px;">University credentials</div></div>
+  </div>
+  <div class="scroll no-pad" style="background:var(--bg);border-radius:22px 22px 0 0;margin-top:-16px;padding-top:22px;padding-bottom:20px;">
+    <div class="igroup"><label class="ilabel">Student ID / Email</label><input class="ifield" value="amasha@student.pdn.ac.lk" type="text"></div>
+    <div class="igroup"><label class="ilabel">Password</label><input class="ifield" type="password" value="••••••••"></div>
+    <div style="padding:0 16px 14px;"><button class="btn btn-primary btn-full" onclick="go('scr_consent')">Login →</button></div>
+    <div style="text-align:center;font-size:12px;"><span style="color:var(--teal);font-weight:700;cursor:pointer;" onclick="go('scr_forgotPhone')">Forgot Password?</span></div>
+  </div>
+</div>
+
+<!-- ═══ FORGOT PASSWORD — STEP 1: Phone Number ═══ -->
+<div class="screen" id="scr_forgotPhone">
+  <div class="sbar light" style="background:white;"><span style="font-size:13px;font-weight:700;">9:41</span><span class="sicons">📶 🔋</span></div>
+  <div class="tbar border"><button class="back light" onclick="go('scr_loginStudent')">‹</button><span class="tbar-title light">Forgot Password</span></div>
+  <div class="scroll">
+    <div style="text-align:center;padding:28px 24px 20px;">
+      <div style="font-size:44px;margin-bottom:14px;">🔑</div>
+      <div style="font-family:'Instrument Serif',serif;font-size:20px;font-weight:700;margin-bottom:8px;">Reset Your Password</div>
+      <div style="font-size:13px;color:var(--muted);line-height:1.6;">Enter your registered phone number and we'll send you a 6-digit OTP to reset your password.</div>
+    </div>
+    <div class="igroup"><label class="ilabel">Phone Number</label><input class="ifield" placeholder="+94 77 123 4567" type="tel"></div>
+    <div style="padding:0 16px 14px;"><button class="btn btn-primary btn-full" onclick="go('scr_forgotOTP')">Send OTP →</button></div>
+    <div style="text-align:center;font-size:12px;color:var(--muted);">OTP sent via SMS to your registered number</div>
+  </div>
+</div>
+
+<!-- ═══ FORGOT PASSWORD — STEP 2: OTP Verify ═══ -->
+<div class="screen" id="scr_forgotOTP">
+  <div class="sbar light" style="background:white;"><span style="font-size:13px;font-weight:700;">9:41</span><span class="sicons">📶 🔋</span></div>
+  <div class="tbar border"><button class="back light" onclick="go('scr_forgotPhone')">‹</button><span class="tbar-title light">Enter OTP</span></div>
+  <div class="scroll">
+    <div style="text-align:center;padding:24px 24px 12px;">
+      <div style="font-size:44px;margin-bottom:14px;">📱</div>
+      <div style="font-family:'Instrument Serif',serif;font-size:20px;font-weight:700;margin-bottom:8px;">Check Your Phone</div>
+      <div style="font-size:13px;color:var(--muted);line-height:1.6;">We sent a 6-digit code to your registered number. Enter it below.</div>
+    </div>
+    <div class="otp-wrap">
+      <input class="obox" maxlength="1" oninput="otpNext(this)" type="text" inputmode="numeric">
+      <input class="obox" maxlength="1" oninput="otpNext(this)" type="text" inputmode="numeric">
+      <input class="obox" maxlength="1" oninput="otpNext(this)" type="text" inputmode="numeric">
+      <input class="obox" maxlength="1" oninput="otpNext(this)" type="text" inputmode="numeric">
+      <input class="obox" maxlength="1" oninput="otpNext(this)" type="text" inputmode="numeric">
+      <input class="obox" maxlength="1" oninput="otpNext(this)" type="text" inputmode="numeric">
+    </div>
+    <div style="text-align:center;font-size:12px;color:var(--muted);margin-bottom:20px;">Didn't receive it? <span style="color:var(--teal);font-weight:700;cursor:pointer;">Resend OTP</span></div>
+    <div style="padding:0 16px 12px;"><button class="btn btn-primary btn-full" onclick="go('scr_forgotReset')">Verify OTP →</button></div>
+  </div>
+</div>
+
+<!-- ═══ FORGOT PASSWORD — STEP 3: New Password ═══ -->
+<div class="screen" id="scr_forgotReset">
+  <div class="sbar light" style="background:white;"><span style="font-size:13px;font-weight:700;">9:41</span><span class="sicons">📶 🔋</span></div>
+  <div class="tbar border"><button class="back light" onclick="go('scr_forgotOTP')">‹</button><span class="tbar-title light">New Password</span></div>
+  <div class="scroll">
+    <div style="text-align:center;padding:24px 24px 12px;">
+      <div style="font-size:44px;margin-bottom:14px;">🔒</div>
+      <div style="font-family:'Instrument Serif',serif;font-size:20px;font-weight:700;margin-bottom:8px;">Set New Password</div>
+      <div style="font-size:13px;color:var(--muted);">Choose a strong password you'll remember.</div>
+    </div>
+    <div class="igroup"><label class="ilabel">New Password</label><input class="ifield" type="password" placeholder="Min. 8 characters"></div>
+    <div class="igroup"><label class="ilabel">Confirm New Password</label><input class="ifield" type="password" placeholder="Repeat password"></div>
+    <div style="padding:0 16px 12px;"><button class="btn btn-primary btn-full" onclick="go('scr_forgotSuccess')">Reset Password →</button></div>
+  </div>
+</div>
+
+<!-- ═══ FORGOT PASSWORD — SUCCESS ═══ -->
+<div class="screen" id="scr_forgotSuccess">
+  <div class="sbar light" style="background:white;"><span style="font-size:13px;font-weight:700;">9:41</span><span class="sicons">📶 🔋</span></div>
+  <div style="flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:24px;animation:slideUp .3s ease;">
+    <div class="success-icon">✅</div>
+    <div style="font-family:'Instrument Serif',serif;font-size:22px;font-weight:700;text-align:center;margin-bottom:8px;">Password Reset!</div>
+    <div style="font-size:13px;color:var(--muted);text-align:center;margin-bottom:24px;">Your password has been changed successfully. You can now log in with your new password.</div>
+    <button class="btn btn-primary btn-full" onclick="go('scr_loginStudent')">Back to Login →</button>
+  </div>
+</div>
+
+<!-- ═══ LECTURER LOGIN (02b) ═══ -->
+<div class="screen" id="scr_loginLecturer">
+  <div class="sbar dark" style="background:linear-gradient(135deg,#3b6fba,#1d4ed8);"><span style="font-size:13px;font-weight:700;color:white;">9:41</span><span class="sicons" style="color:white;">📶 🔋</span></div>
+  <div style="background:linear-gradient(135deg,#3b6fba,#1d4ed8);padding:14px 16px 36px;">
+    <div class="tbar transparent"><button class="back dark" onclick="go('scr_roleSelect')">‹</button></div>
+    <div style="text-align:center;"><div style="font-size:36px;margin-bottom:8px;">👨‍🏫</div><div style="font-family:'Instrument Serif',serif;font-size:22px;color:white;">Lecturer Login</div><div style="font-size:12px;color:rgba(255,255,255,.7);margin-top:4px;">Staff email</div></div>
+  </div>
+  <div class="scroll no-pad" style="background:var(--bg);border-radius:22px 22px 0 0;margin-top:-16px;padding-top:22px;padding-bottom:20px;">
+    <div class="igroup"><label class="ilabel">University Staff Email</label><input class="ifield" value="n.silva@pdn.ac.lk" type="email"></div>
+    <div class="igroup"><label class="ilabel">Password</label><input class="ifield" type="password" value="••••••••"></div>
+    <div style="padding:0 16px;"><button class="btn btn-blue btn-full" onclick="go('scr_lecturerDash')">Login →</button></div>
+  </div>
+</div>
+
+<!-- ═══ COUNSELLOR LOGIN (02c) ═══ -->
+<div class="screen" id="scr_loginCounsellor">
+  <div class="sbar dark" style="background:linear-gradient(135deg,#d97706,#b45309);"><span style="font-size:13px;font-weight:700;color:white;">9:41</span><span class="sicons" style="color:white;">📶 🔋</span></div>
+  <div style="background:linear-gradient(135deg,#d97706,#b45309);padding:14px 16px 36px;">
+    <div class="tbar transparent"><button class="back dark" onclick="go('scr_roleSelect')">‹</button></div>
+    <div style="text-align:center;"><div style="font-size:36px;margin-bottom:8px;">💬</div><div style="font-family:'Instrument Serif',serif;font-size:22px;color:white;">Counsellor Login</div></div>
+  </div>
+  <div class="scroll no-pad" style="background:var(--bg);border-radius:22px 22px 0 0;margin-top:-16px;padding-top:22px;padding-bottom:20px;">
+    <div class="igroup"><label class="ilabel">Staff Email / Counsellor ID</label><input class="ifield" value="k.silva@pdn.ac.lk"></div>
+    <div class="igroup"><label class="ilabel">Password</label><input class="ifield" type="password" value="••••••••"></div>
+    <div style="padding:0 16px;"><button class="btn btn-amber btn-full" onclick="go('scr_counsellorDash')">Login →</button></div>
+  </div>
+</div>
+
+<!-- ═══ PARENT LOGIN (02d) ═══ -->
+<div class="screen" id="scr_loginParent">
+  <div class="sbar dark" style="background:linear-gradient(135deg,#dc6343,#b45309);"><span style="font-size:13px;font-weight:700;color:white;">9:41</span><span class="sicons" style="color:white;">📶 🔋</span></div>
+  <div style="background:linear-gradient(135deg,#dc6343,#b45309);padding:14px 16px 36px;">
+    <div class="tbar transparent"><button class="back dark" onclick="go('scr_roleSelect')">‹</button></div>
+    <div style="text-align:center;"><div style="font-size:36px;margin-bottom:8px;">👨‍👩‍👧</div><div style="font-family:'Instrument Serif',serif;font-size:22px;color:white;">Parent Login</div></div>
+  </div>
+  <div class="scroll no-pad" style="background:var(--bg);border-radius:22px 22px 0 0;margin-top:-16px;padding-top:22px;padding-bottom:20px;">
+    <div class="igroup"><label class="ilabel">Personal Email</label><input class="ifield" value="parent@gmail.com" type="email"></div>
+    <div class="igroup"><label class="ilabel">Password</label><input class="ifield" type="password" value="••••••••"></div>
+    <div style="padding:0 16px 12px;"><button class="btn btn-coral btn-full" onclick="go('scr_parentDash')">Login →</button></div>
+    <div class="istrip amber" style="font-size:11px;">⚠️ Only works once your child has linked your account from their Settings</div>
+  </div>
+</div>
+
+<!-- ═══ REGISTER (03) ═══ -->
+<div class="screen" id="scr_register">
+  <div class="sbar light"><span style="font-size:13px;font-weight:700;">9:41</span><span class="sicons">📶 🔋</span></div>
+  <div class="tbar border"><button class="back light" onclick="go('scr_roleSelect')">‹</button><span class="tbar-title light">Create Account</span></div>
+  <div class="scroll">
+    <div class="igroup" style="margin-top:12px;"><label class="ilabel">Full Name</label><input class="ifield" placeholder="M.G. Amasha Shehani"></div>
+    <div class="igroup"><label class="ilabel">University</label><input class="ifield" placeholder="University of Peradeniya"></div>
+    <div class="igroup"><label class="ilabel">Faculty &amp; Year</label><input class="ifield" placeholder="Engineering · Year 4"></div>
+    <div class="igroup"><label class="ilabel">Living Situation</label>
+      <select class="iselect ifield"><option>On-campus (hostel)</option><option>Off-campus (rented)</option><option>Home (commuting)</option></select>
+    </div>
+    <div class="igroup"><label class="ilabel">Emergency Contact Email <span style="color:var(--muted);font-weight:400;text-transform:none;">(optional — links parent)</span></label><input class="ifield" placeholder="parent@email.com" type="email"></div>
+    <div style="padding:0 16px;"><button class="btn btn-primary btn-full" onclick="go('scr_consent')">Create Account →</button></div>
+  </div>
+</div>
+
+<!-- ═══ PARENT REGISTER (03b) ═══ -->
+<div class="screen" id="scr_parentReg">
+  <div class="sbar light"><span style="font-size:13px;font-weight:700;">9:41</span><span class="sicons">📶 🔋</span></div>
+  <div class="tbar border"><button class="back light" onclick="go('scr_splash')">‹</button><span class="tbar-title light">Parent Registration</span></div>
+  <div class="scroll">
+    <div class="istrip teal" style="margin-top:12px;">👨‍👩‍👧 Your child must share an invite code from their EduGuardian Settings to link your account.</div>
+    <div class="igroup"><label class="ilabel">Your Full Name</label><input class="ifield" placeholder="Parent Name"></div>
+    <div class="igroup"><label class="ilabel">Your Email</label><input class="ifield" type="email" placeholder="parent@email.com"></div>
+    <div class="igroup"><label class="ilabel">Student Invite Code</label><input class="ifield" placeholder="EDG-7842-AMASHA" style="font-family:monospace;letter-spacing:2px;"></div>
+    <div class="igroup"><label class="ilabel">Password</label><input class="ifield" type="password"></div>
+    <div style="padding:0 16px;"><button class="btn btn-primary btn-full" onclick="go('scr_parentDash')">Register &amp; Link →</button></div>
+  </div>
+</div>
+
+<!-- ═══ CONSENT (04) ═══ -->
+<div class="screen" id="scr_consent">
+  <div class="sbar dark" style="background:var(--teal);"><span style="font-size:13px;font-weight:700;color:white;">9:41</span><span class="sicons" style="color:white;">📶 🔋</span></div>
+  <div style="background:var(--teal);padding:16px 16px 24px;">
+    <div style="font-family:'Instrument Serif',serif;font-size:20px;color:white;">Data Consent</div>
+    <div style="font-size:12px;color:rgba(255,255,255,.8);margin-top:3px;">Review what EduGuardian collects</div>
+  </div>
+  <div class="scroll no-pad" style="background:var(--bg);border-radius:22px 22px 0 0;margin-top:-14px;padding-bottom:20px;">
+    <div style="padding:14px 16px 4px;font-size:10px;font-weight:700;color:var(--muted);letter-spacing:1.5px;text-transform:uppercase;">ALWAYS COLLECTED</div>
+    <div class="citem" style="cursor:default;"><div class="ccheck locked"></div><div><div style="font-size:14px;font-weight:600;">Academic data</div><div style="font-size:12px;color:var(--muted);margin-top:2px;">Attendance, assignment status, module enrolment (read-only from portal)</div></div></div>
+    <div style="padding:12px 16px 4px;font-size:10px;font-weight:700;color:var(--muted);letter-spacing:1.5px;text-transform:uppercase;">OPTIONAL</div>
+    <div class="citem" onclick="tglConsent(this)"><div class="ccheck"></div><div><div style="font-size:14px;font-weight:600;">Wearable device data</div><div style="font-size:12px;color:var(--muted);">Sleep duration trends only</div></div></div>
+    <div class="citem" onclick="tglConsent(this)"><div class="ccheck"></div><div><div style="font-size:14px;font-weight:600;">Social media activity</div><div style="font-size:12px;color:var(--muted);">Posting frequency only — no content read</div></div></div>
+    <div class="citem" onclick="tglConsent(this)"><div class="ccheck"></div><div><div style="font-size:14px;font-weight:600;">Parent/guardian notifications</div><div style="font-size:12px;color:var(--muted);">Critical alerts only (recommended)</div></div></div>
+    <div class="istrip amber" style="margin-top:8px;">⚠️ You can withdraw consent at any time from Settings. Data deleted immediately on withdrawal.</div>
+    <div style="padding:0 16px 16px;"><button class="btn btn-primary btn-full" onclick="go('scr_studentDash')">I Agree &amp; Continue →</button></div>
+  </div>
+</div>
+
+<!-- ═══ STUDENT DASHBOARD (S-01) ═══ -->
+<div class="screen" id="scr_studentDash">
+  <div class="sbar light" style="background:white;"><span style="font-size:13px;font-weight:700;">9:41</span><span class="sicons">📶 🔋</span></div>
+  <div style="background:white;padding:10px 16px 16px;display:flex;align-items:center;justify-content:space-between;border-bottom:1px solid var(--border);">
+    <div><div style="font-size:12px;color:var(--muted);">Good morning,</div><div style="font-family:'Instrument Serif',serif;font-size:20px;">Amasha 👋</div></div>
+    <div style="display:flex;gap:10px;align-items:center;">
+      <button class="btn btn-sm btn-red" style="width:auto;font-size:11px;padding:6px 10px;" onclick="go('scr_alerts')">🔔 3</button>
+      <div style="width:36px;height:36px;border-radius:50%;background:linear-gradient(135deg,#1a9e8f,#1d6fa6);display:flex;align-items:center;justify-content:center;color:white;font-weight:700;font-size:14px;">A</div>
+    </div>
+  </div>
+  <div class="scroll">
+    <!-- Risk card -->
+    <div style="margin:16px 16px 12px;background:linear-gradient(135deg,#1a9e8f,#0d7a6d);border-radius:20px;padding:20px;cursor:pointer;" onclick="go('scr_riskDetail')">
+      <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:10px;">
+        <div style="color:rgba(255,255,255,.75);font-size:11px;font-weight:700;letter-spacing:1px;text-transform:uppercase;">RISK LEVEL</div>
+        <div style="background:rgba(255,255,255,.18);color:white;font-size:9px;font-weight:700;padding:3px 10px;border-radius:10px;">Updated today</div>
+      </div>
+      <div style="font-family:'Instrument Serif',serif;font-size:30px;color:white;font-weight:700;">🟢 LOW</div>
+      <div style="color:rgba(255,255,255,.8);font-size:13px;margin:4px 0 12px;">Score: 28 / 100 — Keep it up! ⭐</div>
+      <div style="background:rgba(255,255,255,.2);border-radius:6px;height:7px;overflow:hidden;"><div style="width:28%;height:100%;background:white;border-radius:6px;"></div></div>
+      <div style="color:rgba(255,255,255,.55);font-size:10px;margin-top:5px;">Tap to see breakdown →</div>
+    </div>
+    <!-- Stats -->
+    <div class="stats">
+      <div class="sc"><div class="sv" style="color:var(--teal);">88%</div><div class="sl">Attendance</div></div>
+      <div class="sc"><div class="sv" style="color:var(--amber);">2</div><div class="sl">Pending</div></div>
+      <div class="sc"><div class="sv" style="color:var(--blue);">7.2h</div><div class="sl">Avg Sleep</div></div>
+    </div>
+    <!-- Today's Reminders -->
+    <div class="shdr"><h3>⏰ Today's Reminders</h3></div>
+    <div class="reminder-pill">
+      <div class="rdot"></div>
+      <div class="rtxt">🧘 Meditation session</div>
+      <div class="rtime">2:55 PM</div>
+    </div>
+    <div class="reminder-pill">
+      <div class="rdot" style="background:var(--amber);"></div>
+      <div class="rtxt">💧 Drink water break</div>
+      <div class="rtime">4:00 PM</div>
+    </div>
+    <div class="reminder-pill">
+      <div class="rdot" style="background:var(--blue);"></div>
+      <div class="rtxt">📖 CST3391 study session</div>
+      <div class="rtime">6:00 PM</div>
+    </div>
+    <!-- Tip card -->
+    <div class="card teal clickable" onclick="go('scr_guidance')" style="margin-top:4px;">
+      <div style="font-size:10px;font-weight:700;color:var(--teal);text-transform:uppercase;letter-spacing:1px;margin-bottom:5px;">💡 Guidance</div>
+      <div style="font-size:14px;font-weight:700;">View your recommendations</div>
+      <div style="font-size:12px;color:var(--muted);margin-top:3px;">Tap to see all guidance →</div>
+    </div>
+    <!-- Quick actions -->
+    <div class="shdr"><h3>Quick Actions</h3></div>
+    <div class="qgrid">
+      <button class="qbtn" onclick="go('scr_academic')"><span class="qi">📚</span><span class="qt">Academic</span><span class="qs">View modules</span></button>
+      <button class="qbtn" onclick="go('scr_guidance')"><span class="qi">💡</span><span class="qt">Guidance</span><span class="qs">Recommendations</span></button>
+      <button class="qbtn" onclick="go('scr_reachOut')"><span class="qi">💬</span><span class="qt">Reach Out</span><span class="qs">Contact counsellor</span></button>
+      <button class="qbtn" onclick="go('scr_settings')"><span class="qi">⚙️</span><span class="qt">Settings</span><span class="qs">Preferences</span></button>
+    </div>
+  </div>
+  <div class="bnav">
+    <button class="ni on" onclick="go('scr_studentDash')"><div class="ico">🏠</div><div class="lbl">Home</div></button>
+    <button class="ni" onclick="go('scr_riskDetail')"><div class="ico">📊</div><div class="lbl">My Risk</div></button>
+    <button class="ni" onclick="go('scr_academic')"><div class="ico">📚</div><div class="lbl">Academic</div></button>
+    <button class="ni" onclick="go('scr_reachOut')"><div class="ico">💬</div><div class="lbl">Reach Out</div></button>
+    <button class="ni" onclick="go('scr_alerts')" style="position:relative;"><div class="ico">🔔</div><div class="lbl">Alerts</div><div class="notif-dot">3</div></button>
+  </div>
+</div>
+
+<!-- ═══ RISK DETAIL (S-02) ═══ -->
+<div class="screen" id="scr_riskDetail">
+  <div class="sbar light" style="background:white;"><span style="font-size:13px;font-weight:700;">9:41</span><span class="sicons">📶 🔋</span></div>
+  <div class="tbar border"><button class="back light" onclick="go('scr_studentDash')">‹</button><span class="tbar-title light">My Risk Profile</span></div>
+  <div class="scroll">
+    <div style="margin:14px 16px 12px;background:linear-gradient(135deg,#16a34a,#0d7a6d);border-radius:18px;padding:20px;text-align:center;">
+      <div style="font-size:32px;margin-bottom:6px;">🟢</div>
+      <div style="font-family:'Instrument Serif',serif;font-size:22px;color:white;font-weight:700;">LOW RISK</div>
+      <div style="color:rgba(255,255,255,.8);font-size:13px;margin-top:4px;">Score: 28 / 100</div>
+    </div>
+    <div class="istrip teal" style="font-size:11px;font-style:italic;">Your risk is LOW because your attendance and submission rates are both healthy this week.</div>
+    <div class="shdr"><h3>Signal Breakdown</h3></div>
+    <div class="card">
+      <div style="display:flex;justify-content:space-between;margin-bottom:5px;"><span style="font-size:13px;font-weight:600;">📅 Attendance (last 4 weeks)</span><span style="font-size:13px;font-weight:700;color:var(--teal);">88%</span></div>
+      <div class="prog"><div class="prog-fill prog-teal" style="width:88%;"></div></div>
+    </div>
+    <div class="card">
+      <div style="display:flex;justify-content:space-between;margin-bottom:5px;"><span style="font-size:13px;font-weight:600;">📝 Submission Rate</span><span style="font-size:13px;font-weight:700;color:var(--amber);">60%</span></div>
+      <div class="prog"><div class="prog-fill prog-amber" style="width:60%;"></div></div>
+      <div style="font-size:11px;color:var(--amber);margin-top:4px;">⚠️ 2 assignments pending</div>
+    </div>
+    <div class="card">
+      <div style="display:flex;justify-content:space-between;margin-bottom:5px;"><span style="font-size:13px;font-weight:600;">😴 Sleep Trend (wearable)</span><span style="font-size:13px;font-weight:700;color:var(--blue);">7.2h avg</span></div>
+      <div class="prog"><div class="prog-fill prog-blue" style="width:72%;"></div></div>
+    </div>
+    <div class="shdr"><h3>8-Week Risk Trend</h3></div>
+    <div class="card" style="padding:16px;">
+      <div style="font-size:10px;color:var(--muted);margin-bottom:8px;">Risk score trajectory</div>
+      <div class="barchart">
+        <div class="bar" style="height:30%;background:var(--green-l);border:2px solid var(--green);"></div>
+        <div class="bar" style="height:38%;background:var(--green-l);border:2px solid var(--green);"></div>
+        <div class="bar" style="height:52%;background:var(--amber-l);border:2px solid var(--amber);"></div>
+        <div class="bar" style="height:68%;background:var(--amber-l);border:2px solid var(--amber);"></div>
+        <div class="bar" style="height:48%;background:var(--amber-l);border:2px solid var(--amber);"></div>
+        <div class="bar" style="height:36%;background:var(--green-l);border:2px solid var(--green);"></div>
+        <div class="bar" style="height:30%;background:var(--green-l);border:2px solid var(--green);"></div>
+        <div class="bar" style="height:28%;background:var(--teal);border:2px solid var(--teal-d);"></div>
+      </div>
+      <div style="display:flex;justify-content:space-between;font-size:9px;color:var(--muted);"><span>Wk 1</span><span>Wk 4</span><span>Now</span></div>
+    </div>
+    <div style="padding:0 16px 16px;"><button class="btn btn-secondary btn-full" onclick="go('scr_guidance')">💡 View Recommendations →</button></div>
+  </div>
+  <div class="bnav">
+    <button class="ni" onclick="go('scr_studentDash')"><div class="ico">🏠</div><div class="lbl">Home</div></button>
+    <button class="ni on"><div class="ico">📊</div><div class="lbl">My Risk</div></button>
+    <button class="ni" onclick="go('scr_academic')"><div class="ico">📚</div><div class="lbl">Academic</div></button>
+    <button class="ni" onclick="go('scr_reachOut')"><div class="ico">💬</div><div class="lbl">Reach Out</div></button>
+    <button class="ni" onclick="go('scr_alerts')"><div class="ico">🔔</div><div class="lbl">Alerts</div></button>
+  </div>
+</div>
+
+<!-- ═══ ACADEMIC OVERVIEW (S-03) ═══ -->
+<div class="screen" id="scr_academic">
+  <div class="sbar light" style="background:white;"><span style="font-size:13px;font-weight:700;">9:41</span><span class="sicons">📶 🔋</span></div>
+  <div class="tbar border"><button class="back light" onclick="go('scr_studentDash')">‹</button><span class="tbar-title light">Academic Overview</span></div>
+  <div class="scroll">
+    <div class="istrip teal" style="margin-top:12px;">🔗 Synced: University Portal · 2 hours ago (read-only)</div>
+    <div class="mcrd warn" style="margin-top:4px;">
+      <div style="display:flex;justify-content:space-between;align-items:flex-start;margin-bottom:10px;">
+        <div><div style="font-size:13px;font-weight:700;">CST3391 — IPDP</div><div style="font-size:11px;color:var(--muted);margin-top:2px;">Dr. N. Balasuriya</div></div>
+        <div class="badge amber">DECLINING</div>
+      </div>
+      <div style="display:flex;gap:8px;">
+        <div class="mbox" style="flex:1;background:var(--red-l);"><div class="mv" style="color:var(--red);">68%</div><div class="ml">Attendance</div></div>
+        <div class="mbox" style="flex:1;background:var(--amber-l);"><div class="mv" style="color:var(--amber);">1</div><div class="ml">Overdue</div></div>
+      </div>
+    </div>
+    <div class="mcrd">
+      <div style="display:flex;justify-content:space-between;align-items:flex-start;margin-bottom:10px;">
+        <div><div style="font-size:13px;font-weight:700;">CST3301 — Software Eng.</div><div style="font-size:11px;color:var(--muted);margin-top:2px;">Dr. R. Fernando</div></div>
+        <div class="badge low">HEALTHY</div>
+      </div>
+      <div style="display:flex;gap:8px;">
+        <div class="mbox" style="flex:1;background:var(--green-l);"><div class="mv" style="color:var(--green);">90%</div><div class="ml">Attendance</div></div>
+        <div class="mbox" style="flex:1;background:var(--green-l);"><div class="mv" style="color:var(--green);">✓</div><div class="ml">On-time</div></div>
+      </div>
+    </div>
+    <div class="mcrd">
+      <div style="display:flex;justify-content:space-between;align-items:flex-start;margin-bottom:10px;">
+        <div><div style="font-size:13px;font-weight:700;">CST3302 — Networks</div><div style="font-size:11px;color:var(--muted);margin-top:2px;">Dr. K. Perera</div></div>
+        <div class="badge low">HEALTHY</div>
+      </div>
+      <div style="display:flex;gap:8px;">
+        <div class="mbox" style="flex:1;background:var(--teal-l);"><div class="mv" style="color:var(--teal);">85%</div><div class="ml">Attendance</div></div>
+        <div class="mbox" style="flex:1;background:var(--teal-l);"><div class="mv" style="color:var(--teal);">2/2</div><div class="ml">Submitted</div></div>
+      </div>
+    </div>
+  </div>
+  <div class="bnav">
+    <button class="ni" onclick="go('scr_studentDash')"><div class="ico">🏠</div><div class="lbl">Home</div></button>
+    <button class="ni" onclick="go('scr_riskDetail')"><div class="ico">📊</div><div class="lbl">My Risk</div></button>
+    <button class="ni on"><div class="ico">📚</div><div class="lbl">Academic</div></button>
+    <button class="ni" onclick="go('scr_reachOut')"><div class="ico">💬</div><div class="lbl">Reach Out</div></button>
+    <button class="ni" onclick="go('scr_alerts')"><div class="ico">🔔</div><div class="lbl">Alerts</div></button>
+  </div>
+</div>
+
+<!-- ═══ GUIDANCE (S-04) ═══ -->
+<div class="screen" id="scr_guidance">
+  <div class="sbar light" style="background:white;"><span style="font-size:13px;font-weight:700;">9:41</span><span class="sicons">📶 🔋</span></div>
+  <div class="tbar border"><button class="back light" onclick="go('scr_studentDash')">‹</button><span class="tbar-title light">Guidance &amp; Recommendations</span></div>
+  <div class="scroll">
+    <div class="card teal" style="margin-top:14px;">
+      <div style="font-size:10px;font-weight:700;color:var(--teal);text-transform:uppercase;letter-spacing:1px;margin-bottom:5px;">📚 Academic</div>
+      <div style="font-size:14px;font-weight:700;">Submit overdue CST3391 assignment</div>
+      <div style="font-size:12px;color:var(--muted);margin-top:4px;">Deadline extended to Friday — act now to improve your risk score.</div>
+    </div>
+    <!-- Well-being — reminder only, NO get started button -->
+    <div class="card blue">
+      <div style="font-size:10px;font-weight:700;color:var(--blue);text-transform:uppercase;letter-spacing:1px;margin-bottom:5px;">🧘 Well-being Reminder</div>
+      <div style="font-size:14px;font-weight:700;">5-minute meditation session</div>
+      <div style="font-size:12px;color:var(--muted);margin-top:4px;">Today at 2:55 PM — Even 5 minutes of mindfulness can reduce stress significantly.</div>
+      <div style="margin-top:8px;background:var(--blue-l);border-radius:8px;padding:8px 12px;display:flex;align-items:center;gap:8px;">
+        <span style="font-size:16px;">⏰</span><span style="font-size:12px;font-weight:600;color:var(--blue);">Reminder set for 2:55 PM today</span>
+      </div>
+    </div>
+    <div class="card" style="border-left:4px solid var(--purple);">
+      <div style="font-size:10px;font-weight:700;color:var(--purple);text-transform:uppercase;letter-spacing:1px;margin-bottom:5px;">😴 Sleep Reminder</div>
+      <div style="font-size:14px;font-weight:700;">Bedtime at 10:30 PM</div>
+      <div style="font-size:12px;color:var(--muted);margin-top:4px;">Your sleep has improved this week — keep it up!</div>
+      <div style="margin-top:8px;background:var(--purple-l);border-radius:8px;padding:8px 12px;display:flex;align-items:center;gap:8px;">
+        <span style="font-size:16px;">🌙</span><span style="font-size:12px;font-weight:600;color:var(--purple);">Reminder set for 10:00 PM tonight</span>
+      </div>
+    </div>
+    <!-- Book Counsellor -->
+    <div class="card amber clickable" onclick="go('scr_counsellorMatch')">
+      <div style="font-size:10px;font-weight:700;color:var(--amber);text-transform:uppercase;letter-spacing:1px;margin-bottom:5px;">📅 Support</div>
+      <div style="font-size:14px;font-weight:700;">Book a counsellor appointment</div>
+      <div style="font-size:12px;color:var(--muted);margin-top:4px;">Always available — you don't need to be flagged to seek support.</div>
+      <div style="margin-top:10px;background:var(--amber);color:white;border-radius:8px;padding:8px 14px;font-size:12px;font-weight:700;text-align:center;">Book Now →</div>
+    </div>
+    <!-- Crisis button — goes to reach out with crisis screen -->
+    <div style="margin:0 16px 14px;background:var(--red-l);border-radius:var(--r);padding:16px;border:2px solid var(--red);cursor:pointer;" onclick="go('scr_reachOut')">
+      <div style="font-size:14px;font-weight:700;color:var(--red);">🔴 In crisis right now?</div>
+      <div style="font-size:12px;color:var(--red);margin-top:3px;opacity:.8;">Tap for immediate support options →</div>
+    </div>
+  </div>
+  <div class="bnav">
+    <button class="ni" onclick="go('scr_studentDash')"><div class="ico">🏠</div><div class="lbl">Home</div></button>
+    <button class="ni" onclick="go('scr_riskDetail')"><div class="ico">📊</div><div class="lbl">My Risk</div></button>
+    <button class="ni" onclick="go('scr_academic')"><div class="ico">📚</div><div class="lbl">Academic</div></button>
+    <button class="ni on"><div class="ico">💬</div><div class="lbl">Reach Out</div></button>
+    <button class="ni" onclick="go('scr_alerts')"><div class="ico">🔔</div><div class="lbl">Alerts</div></button>
+  </div>
+</div>
+
+<!-- ═══ ALERTS (S-05) ═══ -->
+<div class="screen" id="scr_alerts">
+  <div class="sbar light" style="background:white;"><span style="font-size:13px;font-weight:700;">9:41</span><span class="sicons">📶 🔋</span></div>
+  <div class="tbar border"><button class="back light" onclick="go('scr_studentDash')">‹</button><span class="tbar-title light">Notifications</span><button class="btn btn-sm btn-outline" style="width:auto;padding:6px 12px;font-size:11px;margin-left:auto;" onclick="go('scr_notifSettings')">⚙️ Settings</button></div>
+  <div class="scroll no-pad" style="padding-bottom:80px;">
+    <div class="aitem" onclick="go('scr_riskDetail')"><div class="adot" style="background:var(--red);"></div><div><div style="font-size:13px;font-weight:700;color:var(--red);">High risk detected</div><div style="font-size:12px;color:var(--muted);margin-top:2px;">Attendance dropped to 64% in CST3391.</div><div style="font-size:10px;color:var(--muted);margin-top:3px;">Today 8:30 AM</div></div></div>
+    <div class="aitem" onclick="go('scr_academic')"><div class="adot" style="background:var(--amber);"></div><div><div style="font-size:13px;font-weight:700;color:var(--amber);">2 assignments overdue</div><div style="font-size:12px;color:var(--muted);margin-top:2px;">CST3391 — action recommended before Friday.</div><div style="font-size:10px;color:var(--muted);margin-top:3px;">Yesterday 3:00 PM</div></div></div>
+    <div class="aitem" onclick="go('scr_messageThread')"><div class="adot" style="background:var(--teal);"></div><div><div style="font-size:13px;font-weight:700;color:var(--teal);">Message from Ms. Silva</div><div style="font-size:12px;color:var(--muted);margin-top:2px;">Your counsellor has sent you a message. Tap to reply.</div><div style="font-size:10px;color:var(--muted);margin-top:3px;">Mon 9:15 AM</div></div></div>
+    <div class="div-label">— Earlier —</div>
+    <div class="aitem"><div class="adot" style="background:var(--border);"></div><div><div style="font-size:13px;font-weight:600;color:var(--muted);">Well-being tip</div><div style="font-size:12px;color:var(--muted);margin-top:2px;">Remember to stay hydrated during exam prep.</div><div style="font-size:10px;color:var(--muted);margin-top:3px;">Sun 10:00 AM</div></div></div>
+    <div class="istrip amber" style="margin:8px 16px;font-size:11px;">ℹ️ Max 2 push notifications per day to prevent alert fatigue.</div>
+  </div>
+  <div class="bnav">
+    <button class="ni" onclick="go('scr_studentDash')"><div class="ico">🏠</div><div class="lbl">Home</div></button>
+    <button class="ni" onclick="go('scr_riskDetail')"><div class="ico">📊</div><div class="lbl">My Risk</div></button>
+    <button class="ni" onclick="go('scr_academic')"><div class="ico">📚</div><div class="lbl">Academic</div></button>
+    <button class="ni" onclick="go('scr_reachOut')"><div class="ico">💬</div><div class="lbl">Reach Out</div></button>
+    <button class="ni on"><div class="ico">🔔</div><div class="lbl">Alerts</div></button>
+  </div>
+</div>
+
+<!-- ═══ REACH OUT (S-07) ═══ -->
+<div class="screen" id="scr_reachOut">
+  <div class="sbar light" style="background:white;"><span style="font-size:13px;font-weight:700;">9:41</span><span class="sicons">📶 🔋</span></div>
+  <div class="tbar border"><button class="back light" onclick="go('scr_studentDash')">‹</button><span class="tbar-title light">Reach Out for Support</span></div>
+  <div class="scroll">
+    <div style="margin:12px 16px;background:var(--teal-l);border-radius:var(--r);padding:16px;border-left:4px solid var(--teal);">
+      <div style="font-size:14px;font-weight:700;color:var(--teal-d);">You don't need to be flagged to ask for help.</div>
+      <div style="font-size:12px;color:var(--muted);margin-top:3px;">Lecturers and parents are NOT notified when you self-refer.</div>
+    </div>
+    <div class="card teal clickable" onclick="go('scr_counsellorMatch')">
+      <div style="display:flex;align-items:center;gap:12px;">
+        <div style="font-size:28px;">📅</div>
+        <div><div style="font-size:15px;font-weight:700;">Book an Appointment</div><div style="font-size:12px;color:var(--muted);margin-top:2px;">Find a counsellor matched to your needs →</div></div>
+      </div>
+    </div>
+    <div class="card blue clickable" onclick="go('scr_messageThread')">
+      <div style="display:flex;align-items:center;gap:12px;">
+        <div style="font-size:28px;">💬</div>
+        <div><div style="font-size:15px;font-weight:700;">Send a Message</div><div style="font-size:12px;color:var(--muted);margin-top:2px;">Direct message to counsellor team →</div></div>
+      </div>
+    </div>
+    <div class="card">
+      <div style="font-size:13px;font-weight:700;margin-bottom:4px;">📞 University Counselling</div>
+      <div style="font-size:22px;font-weight:800;color:var(--teal);font-family:'Instrument Serif',serif;">0XX XXX XXXX</div>
+      <div style="font-size:11px;color:var(--muted);margin-top:3px;">Mon–Fri, 8:30 AM – 4:30 PM</div>
+    </div>
+    <!-- In Crisis — now active, goes to crisis screen -->
+    <div style="margin:0 16px 16px;background:var(--red-l);border-radius:var(--r);padding:16px;border:2px solid var(--red);">
+      <div style="font-size:15px;font-weight:800;color:var(--red);margin-bottom:6px;">🔴 In Crisis Right Now?</div>
+      <div style="font-size:12px;color:var(--red);margin-bottom:12px;">Immediate support is available. You are not alone.</div>
+      <button class="btn btn-red-solid btn-full btn-sm" onclick="go('scr_crisisContacts')" style="animation:pulse 1.5s infinite;">Emergency Support →</button>
+    </div>
+  </div>
+  <div class="bnav">
+    <button class="ni" onclick="go('scr_studentDash')"><div class="ico">🏠</div><div class="lbl">Home</div></button>
+    <button class="ni" onclick="go('scr_riskDetail')"><div class="ico">📊</div><div class="lbl">My Risk</div></button>
+    <button class="ni" onclick="go('scr_academic')"><div class="ico">📚</div><div class="lbl">Academic</div></button>
+    <button class="ni on"><div class="ico">💬</div><div class="lbl">Reach Out</div></button>
+    <button class="ni" onclick="go('scr_alerts')"><div class="ico">🔔</div><div class="lbl">Alerts</div></button>
+  </div>
+</div>
+
+<!-- ═══ CRISIS CONTACTS (NEW) ═══ -->
+<div class="screen" id="scr_crisisContacts">
+  <div class="sbar dark" style="background:var(--red);"><span style="font-size:13px;font-weight:700;color:white;">9:41</span><span class="sicons" style="color:white;">📶 🔋</span></div>
+  <div style="background:var(--red);padding:16px 16px 28px;text-align:center;">
+    <div style="font-size:36px;margin-bottom:8px;">🆘</div>
+    <div style="font-family:'Instrument Serif',serif;color:white;font-size:22px;margin-bottom:4px;">Emergency Support</div>
+    <div style="color:rgba(255,255,255,.85);font-size:13px;">Your counsellor &amp; parents have been notified</div>
+  </div>
+  <div class="scroll no-pad" style="background:var(--bg);border-radius:22px 22px 0 0;margin-top:-14px;padding-top:16px;padding-bottom:20px;">
+    <div class="istrip red" style="border:1.5px solid var(--red);font-weight:700;">🔔 Notification sent to your counsellor (Ms. K. Silva) and your linked parent.</div>
+    <div style="padding:4px 16px 8px;font-size:10px;font-weight:700;color:var(--muted);letter-spacing:1.5px;text-transform:uppercase;">CONTACT YOUR COUNSELLOR</div>
+    <div class="crisis-contact">
+      <div style="width:44px;height:44px;border-radius:50%;background:var(--amber);color:white;display:flex;align-items:center;justify-content:center;font-weight:700;font-size:15px;flex-shrink:0;">KS</div>
+      <div style="flex:1;">
+        <div style="font-size:14px;font-weight:700;">Ms. K. Silva</div>
+        <div style="font-size:12px;color:var(--muted);">Your assigned counsellor</div>
+        <div style="font-size:13px;font-weight:800;color:var(--teal);margin-top:3px;">0XX XXX XXXX</div>
+      </div>
+      <button class="btn btn-primary btn-sm" style="width:auto;">Call</button>
+    </div>
+    <div style="padding:4px 16px 8px;font-size:10px;font-weight:700;color:var(--muted);letter-spacing:1.5px;text-transform:uppercase;">CONTACT YOUR PARENT</div>
+    <div class="crisis-contact">
+      <div style="width:44px;height:44px;border-radius:50%;background:var(--coral);color:white;display:flex;align-items:center;justify-content:center;font-size:22px;flex-shrink:0;">👩</div>
+      <div style="flex:1;">
+        <div style="font-size:14px;font-weight:700;">Amasha's Parent</div>
+        <div style="font-size:12px;color:var(--muted);">Emergency contact (linked)</div>
+        <div style="font-size:13px;font-weight:800;color:var(--teal);margin-top:3px;">0XX XXX XXXX</div>
+      </div>
+      <button class="btn btn-primary btn-sm" style="width:auto;">Call</button>
+    </div>
+    <div style="padding:4px 16px 8px;font-size:10px;font-weight:700;color:var(--muted);letter-spacing:1.5px;text-transform:uppercase;">NATIONAL HELPLINES</div>
+    <div class="crisis-contact" style="border-color:var(--blue-l);">
+      <div style="font-size:24px;">📞</div>
+      <div><div style="font-size:14px;font-weight:700;">Sahanaya — Sri Lanka</div><div style="font-size:13px;font-weight:800;color:var(--blue);">1926</div><div style="font-size:11px;color:var(--muted);">24/7 Mental Health Helpline</div></div>
+    </div>
+    <div style="padding:0 16px 16px;margin-top:8px;"><button class="btn btn-outline btn-full" onclick="go('scr_reachOut')">← Back to Reach Out</button></div>
+  </div>
+</div>
+
+<!-- ═══ MESSAGE THREAD (S-08) ═══ -->
+<div class="screen" id="scr_messageThread">
+  <div class="sbar light" style="background:white;"><span style="font-size:13px;font-weight:700;">9:41</span><span class="sicons">📶 🔋</span></div>
+  <div class="tbar border">
+    <button class="back light" onclick="go('scr_reachOut')">‹</button>
+    <div style="display:flex;align-items:center;gap:10px;">
+      <div style="width:36px;height:36px;border-radius:50%;background:var(--amber);color:white;display:flex;align-items:center;justify-content:center;font-weight:700;font-size:12px;">KS</div>
+      <div><div style="font-size:14px;font-weight:700;">Ms. K. Silva</div><div style="font-size:11px;color:var(--teal);">● Online</div></div>
+    </div>
+  </div>
+  <div class="scroll no-pad" id="msgScroll" style="padding-bottom:72px;background:#f0f4f8;">
+    <div style="padding:14px 0 6px;" id="msgContainer">
+      <div class="mrow"><div class="mav" style="background:var(--amber);">KS</div><div class="mbub in">Hi Amasha, I noticed your risk score changed this week. How are you feeling?</div></div>
+      <div style="text-align:center;font-size:10px;color:var(--muted);margin:4px 0;">Mon 9:15 AM</div>
+      <div class="mrow out"><div class="mbub out">Honestly a bit overwhelmed with the deadlines. I think I need some support.</div></div>
+      <div class="mrow"><div class="mav" style="background:var(--amber);">KS</div><div class="mbub in">That's completely okay, and it takes courage to say that. Would you like to book a session this week? 😊</div></div>
+      <div class="mrow out"><div class="mbub out">Yes please, that would really help.</div></div>
+      <div class="mrow"><div class="mav" style="background:var(--amber);">KS</div><div class="mbub in">I'll send you available slots now. You can also book directly through the app!</div></div>
+    </div>
+    <div class="istrip teal" style="font-size:10px;margin:4px 16px;">🔒 Messages visible only to you and Ms. Silva — not shared with lecturers or parents</div>
+  </div>
+  <!-- Message input with working send + voice -->
+  <div style="position:absolute;bottom:0;left:0;right:0;background:white;border-top:1px solid var(--border);padding:10px 12px;display:flex;gap:8px;align-items:center;">
+    <button id="voiceBtn" class="btn" style="width:40px;height:40px;padding:0;border-radius:50%;background:var(--teal-l);border:1.5px solid var(--teal-m);font-size:18px;" onclick="toggleVoice()" title="Voice message">🎙️</button>
+    <input id="msgInput" class="ifield" placeholder="Type a message…" style="flex:1;padding:10px 14px;margin:0;font-size:13px;" onkeydown="if(event.key==='Enter')sendMsg()">
+    <button class="btn btn-primary" style="width:44px;height:44px;padding:0;border-radius:50%;font-size:17px;" onclick="sendMsg()">▶</button>
+  </div>
+</div>
+
+<!-- ═══ NOTIFICATION SETTINGS (S-09) ═══ -->
+<div class="screen" id="scr_notifSettings">
+  <div class="sbar light" style="background:white;"><span style="font-size:13px;font-weight:700;">9:41</span><span class="sicons">📶 🔋</span></div>
+  <div class="tbar border"><button class="back light" onclick="go('scr_alerts')">‹</button><span class="tbar-title light">Notification Settings</span></div>
+  <div class="scroll no-pad" style="padding-bottom:20px;">
+    <div style="padding:12px 16px 4px;font-size:10px;font-weight:700;color:var(--muted);letter-spacing:1.5px;text-transform:uppercase;">ALWAYS ON (cannot disable)</div>
+    <div class="toggle-row"><div><div style="font-size:14px;font-weight:600;">Risk level changes</div><div style="font-size:12px;color:var(--muted);">Critical for your safety</div></div><div class="tog on locked"></div></div>
+    <div style="padding:12px 16px 4px;font-size:10px;font-weight:700;color:var(--muted);letter-spacing:1.5px;text-transform:uppercase;">RECOMMENDED</div>
+    <div class="toggle-row" onclick="tglToggle(this)"><div><div style="font-size:14px;font-weight:600;">Attendance drop alerts</div><div style="font-size:12px;color:var(--muted);">When attendance falls below threshold</div></div><div class="tog on"></div></div>
+    <div class="toggle-row" onclick="tglToggle(this)"><div><div style="font-size:14px;font-weight:600;">Counsellor messages</div><div style="font-size:12px;color:var(--muted);">When your counsellor sends a message</div></div><div class="tog on"></div></div>
+    <div style="padding:12px 16px 4px;font-size:10px;font-weight:700;color:var(--muted);letter-spacing:1.5px;text-transform:uppercase;">WELL-BEING REMINDERS</div>
+    <div class="toggle-row" onclick="tglToggle(this)"><div><div style="font-size:14px;font-weight:600;">Meditation reminders</div><div style="font-size:12px;color:var(--muted);">Daily at your set time</div></div><div class="tog on"></div></div>
+    <div class="toggle-row" onclick="tglToggle(this)"><div><div style="font-size:14px;font-weight:600;">Sleep reminders</div><div style="font-size:12px;color:var(--muted);">Bedtime and wake-up alerts</div></div><div class="tog on"></div></div>
+    <div class="toggle-row" onclick="tglToggle(this)"><div><div style="font-size:14px;font-weight:600;">Assignment deadline reminders</div><div style="font-size:12px;color:var(--muted);">48h before each deadline</div></div><div class="tog on"></div></div>
+    <div class="istrip amber" style="margin:12px 16px;font-size:11px;">ℹ️ Max 2 push notifications per day to prevent alert fatigue.</div>
+  </div>
+</div>
+
+<!-- ═══ COUNSELLOR MATCH (S-10) ═══ -->
+<div class="screen" id="scr_counsellorMatch">
+  <div class="sbar light" style="background:white;"><span style="font-size:13px;font-weight:700;">9:41</span><span class="sicons">📶 🔋</span></div>
+  <div class="tbar border"><button class="back light" onclick="go('scr_reachOut')">‹</button><span class="tbar-title light">Find Your Counsellor</span></div>
+  <div class="scroll">
+    <div class="istrip teal" style="margin-top:12px;">✦ Auto-recommended based on your faculty and current concern type:</div>
+    <div class="ccrd rec" onclick="go('scr_bookSlot')">
+      <div class="cch">
+        <div class="cav">KS</div>
+        <div><div style="font-size:14px;font-weight:700;">Ms. K. Silva</div><div style="font-size:12px;color:var(--teal-d);">Academic &amp; Stress Specialist</div><div style="font-size:11px;color:var(--muted);margin-top:2px;">Faculty: Engineering · Mon, Wed, Fri</div></div>
+        <div style="margin-left:auto;font-size:18px;color:var(--muted);">›</div>
+      </div>
+      <div style="padding:12px 14px;">
+        <div style="font-size:12px;color:var(--muted);margin-bottom:8px;">★★★★☆ Spoken to 3 students from your dept.</div>
+        <button class="btn btn-primary btn-sm btn-full" style="pointer-events:none;">Book with Ms. Silva →</button>
+      </div>
+    </div>
+    <div style="padding:2px 16px 6px;font-size:11px;color:var(--muted);font-weight:600;">OTHER AVAILABLE</div>
+    <div class="ccrd" onclick="go('scr_bookSlot')">
+      <div class="cch" style="background:#f1f5f9;">
+        <div class="cav" style="background:var(--blue);">RP</div>
+        <div><div style="font-size:14px;font-weight:700;">Mr. R. Perera</div><div style="font-size:12px;color:var(--muted);">General Well-being</div><div style="font-size:11px;color:var(--muted);margin-top:2px;">All Faculties · Tue, Thu</div></div>
+      </div>
+      <div style="padding:10px 14px;"><button class="btn btn-outline btn-sm btn-full">Book with Mr. Perera →</button></div>
+    </div>
+  </div>
+</div>
+
+<!-- ═══ SLOT PICKER (S-11) ═══ -->
+<div class="screen" id="scr_bookSlot">
+  <div class="sbar light" style="background:white;"><span style="font-size:13px;font-weight:700;">9:41</span><span class="sicons">📶 🔋</span></div>
+  <div class="tbar border"><button class="back light" onclick="go('scr_counsellorMatch')">‹</button><span class="tbar-title light">Book: Ms. K. Silva</span></div>
+  <div class="scroll">
+    <div style="padding:12px 16px 4px;font-size:10px;font-weight:700;color:var(--muted);letter-spacing:1.5px;text-transform:uppercase;">SELECT DATE</div>
+    <div class="week">
+      <button class="day sel" onclick="selDay(this)"><span class="dn">14</span><span class="dl">MON</span></button>
+      <button class="day" onclick="selDay(this)"><span class="dn">15</span><span class="dl">TUE</span></button>
+      <button class="day" onclick="selDay(this)"><span class="dn">16</span><span class="dl">WED</span></button>
+      <button class="day unavail" style="pointer-events:none;"><span class="dn">17</span><span class="dl">THU</span></button>
+      <button class="day" onclick="selDay(this)"><span class="dn">18</span><span class="dl">FRI</span></button>
+    </div>
+    <div style="padding:4px 16px 8px;font-size:10px;font-weight:700;color:var(--muted);letter-spacing:1.5px;text-transform:uppercase;">AVAILABLE SLOTS — MON 14 JAN</div>
+    <div class="slot-grid">
+      <button class="slot sel" onclick="selSlot(this)">10:00 AM ●</button>
+      <button class="slot" onclick="selSlot(this)">11:00 AM</button>
+      <button class="slot booked">2:00 PM ✗</button>
+      <button class="slot" onclick="selSlot(this)">3:00 PM</button>
+      <button class="slot" onclick="selSlot(this)">4:00 PM</button>
+    </div>
+    <div style="padding:4px 16px 8px;font-size:10px;font-weight:700;color:var(--muted);letter-spacing:1.5px;text-transform:uppercase;">SESSION MODE</div>
+    <div style="display:flex;gap:8px;padding:0 16px 16px;">
+      <button class="slot sel" id="modeInP" onclick="selMode('in')" style="flex:1;">🏢 In-Person</button>
+      <button class="slot" id="modeOnl" onclick="selMode('online')" style="flex:1;">💻 Online</button>
+    </div>
+    <div style="padding:0 16px 16px;"><button class="btn btn-primary btn-full" onclick="go('scr_bookConfirm')">Confirm Booking →</button></div>
+  </div>
+</div>
+
+<!-- ═══ BOOKING CONFIRMATION (S-12) ═══ -->
+<div class="screen" id="scr_bookConfirm">
+  <div class="sbar light" style="background:white;"><span style="font-size:13px;font-weight:700;">9:41</span><span class="sicons">📶 🔋</span></div>
+  <div style="flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:24px;background:var(--bg);animation:slideUp .3s ease;">
+    <div class="success-icon">✅</div>
+    <div style="font-family:'Instrument Serif',serif;font-size:24px;font-weight:700;text-align:center;margin-bottom:6px;">Appointment Confirmed!</div>
+    <div style="background:var(--white);border-radius:var(--r);padding:18px;width:100%;border:2px solid var(--teal);margin-bottom:14px;">
+      <div style="display:flex;flex-direction:column;gap:8px;font-size:13px;">
+        <div style="display:flex;gap:10px;"><span style="color:var(--muted);min-width:80px;">Counsellor</span><span style="font-weight:700;">Ms. K. Silva</span></div>
+        <div style="display:flex;gap:10px;"><span style="color:var(--muted);min-width:80px;">Date</span><span style="font-weight:700;">Monday, 14 Jan</span></div>
+        <div style="display:flex;gap:10px;"><span style="color:var(--muted);min-width:80px;">Time</span><span style="font-weight:700;">10:00 AM</span></div>
+        <div style="display:flex;gap:10px;"><span style="color:var(--muted);min-width:80px;">Mode</span><span style="font-weight:700;">🏢 In-Person</span></div>
+        <div style="display:flex;gap:10px;"><span style="color:var(--muted);min-width:80px;">Room</span><span style="font-weight:700;">204, Student Services</span></div>
+      </div>
+    </div>
+    <div class="istrip teal" style="width:100%;margin:0 0 10px;font-size:11px;">📧 Confirmation sent to your university email<br>🔔 Reminder 1 hour before appointment</div>
+    <div style="display:flex;gap:10px;width:100%;">
+      <button class="btn btn-primary" style="flex:2;" onclick="go('scr_studentDash')">Go to Home</button>
+      <button class="btn btn-red" style="flex:1;font-size:12px;" onclick="go('scr_studentDash')">Cancel</button>
+    </div>
+  </div>
+</div>
+
+<!-- ═══ STUDENT SETTINGS ═══ -->
+<div class="screen" id="scr_settings">
+  <div class="sbar light" style="background:white;"><span style="font-size:13px;font-weight:700;">9:41</span><span class="sicons">📶 🔋</span></div>
+  <div class="tbar border"><button class="back light" onclick="go('scr_studentDash')">‹</button><span class="tbar-title light">Settings</span></div>
+  <div class="scroll no-pad" style="padding-bottom:20px;">
+    <div style="padding:12px 16px 4px;font-size:10px;font-weight:700;color:var(--muted);letter-spacing:1.5px;text-transform:uppercase;">INTEGRATIONS</div>
+    <div class="toggle-row" style="cursor:pointer;" onclick="go('scr_wearable')"><div><div style="font-size:14px;font-weight:600;">⌚ Wearable Device</div><div style="font-size:12px;color:var(--muted);">Fitbit, Apple Health, Garmin…</div></div><div style="color:var(--muted);">›</div></div>
+    <div class="toggle-row" style="cursor:pointer;" onclick="go('scr_socialSetup')"><div><div style="font-size:14px;font-weight:600;">📱 Social Media</div><div style="font-size:12px;color:var(--muted);">Activity monitoring</div></div><div style="color:var(--muted);">›</div></div>
+    <div class="toggle-row" style="cursor:pointer;" onclick="go('scr_notifSettings')"><div><div style="font-size:14px;font-weight:600;">🔔 Notifications &amp; Reminders</div><div style="font-size:12px;color:var(--muted);">Manage alert preferences</div></div><div style="color:var(--muted);">›</div></div>
+    <div style="padding:12px 16px 4px;font-size:10px;font-weight:700;color:var(--muted);letter-spacing:1.5px;text-transform:uppercase;">PRIVACY</div>
+    <div class="toggle-row" onclick="tglToggle(this)"><div><div style="font-size:14px;font-weight:600;">Parent notifications enabled</div><div style="font-size:12px;color:var(--muted);">Critical alerts only</div></div><div class="tog on"></div></div>
+    <div style="padding:12px 16px 4px;font-size:10px;font-weight:700;color:var(--muted);letter-spacing:1.5px;text-transform:uppercase;">ACCOUNT</div>
+    <div class="toggle-row" style="cursor:pointer;"><div><div style="font-size:14px;font-weight:600;">Change Password</div><div style="font-size:12px;color:var(--muted);">Update your login credentials</div></div><div style="color:var(--muted);">›</div></div>
+    <div class="toggle-row" style="cursor:pointer;"><div><div style="font-size:14px;font-weight:600;">Invite Parent</div><div style="font-size:12px;color:var(--muted);">Share invite code with parent/guardian</div></div><div style="color:var(--muted);">›</div></div>
+    <!-- LOGOUT — replaced withdraw consent -->
+    <div class="toggle-row" style="cursor:pointer;" onclick="go('scr_splash')">
+      <div><div style="font-size:14px;font-weight:700;color:var(--red);">🚪 Logout</div><div style="font-size:12px;color:var(--muted);">Sign out of your account</div></div>
+      <div style="color:var(--red);">›</div>
+    </div>
+  </div>
+</div>
+
+<!-- ═══ WEARABLE SETUP ═══ -->
+<div class="screen" id="scr_wearable">
+  <div class="sbar light" style="background:white;"><span style="font-size:13px;font-weight:700;">9:41</span><span class="sicons">📶 🔋</span></div>
+  <div class="tbar border"><button class="back light" onclick="go('scr_settings')">‹</button><span class="tbar-title light">Wearable Device</span></div>
+  <div class="scroll no-pad" style="padding-bottom:20px;">
+    <div class="istrip amber" style="margin-top:12px;">⚠️ OPTIONAL — Sleep duration trends only. Disconnect anytime — data deleted immediately.</div>
+    <div style="padding:8px 16px 4px;font-size:10px;font-weight:700;color:var(--muted);letter-spacing:1.5px;text-transform:uppercase;">SELECT DEVICE</div>
+    <div class="wcrd" onclick="go('scr_wearableOTP')"><div class="pico" style="background:#00B0B9;">⌚</div><div><div style="font-size:14px;font-weight:700;">Fitbit</div><div style="font-size:12px;color:var(--muted);">Connect via Fitbit account</div></div><div style="margin-left:auto;color:var(--muted);">›</div></div>
+    <div class="wcrd" onclick="go('scr_wearableOTP')"><div class="pico" style="background:#f5f5f5;border:1px solid var(--border);">🍎</div><div><div style="font-size:14px;font-weight:700;">Apple Health</div><div style="font-size:12px;color:var(--muted);">Connect via HealthKit</div></div><div style="margin-left:auto;color:var(--muted);">›</div></div>
+    <div class="wcrd" onclick="go('scr_wearableOTP')"><div class="pico" style="background:#EA4335;">🏃</div><div><div style="font-size:14px;font-weight:700;">Google Fit</div><div style="font-size:12px;color:var(--muted);">Connect via Google account</div></div><div style="margin-left:auto;color:var(--muted);">›</div></div>
+    <div class="wcrd" onclick="go('scr_wearableOTP')"><div class="pico" style="background:#007DC3;">🏃</div><div><div style="font-size:14px;font-weight:700;">Garmin</div><div style="font-size:12px;color:var(--muted);">Connect via Garmin Connect</div></div><div style="margin-left:auto;color:var(--muted);">›</div></div>
+  </div>
+</div>
+
+<!-- ═══ WEARABLE OTP ═══ -->
+<div class="screen" id="scr_wearableOTP">
+  <div class="sbar light" style="background:white;"><span style="font-size:13px;font-weight:700;">9:41</span><span class="sicons">📶 🔋</span></div>
+  <div class="tbar border"><button class="back light" onclick="go('scr_wearable')">‹</button><span class="tbar-title light">Verify Connection</span></div>
+  <div class="scroll">
+    <div style="text-align:center;padding:24px 24px 8px;">
+      <div style="font-size:44px;margin-bottom:12px;">⌚</div>
+      <div style="font-family:'Instrument Serif',serif;font-size:20px;font-weight:700;margin-bottom:8px;">Verify Your Device</div>
+      <div style="font-size:13px;color:var(--muted);line-height:1.6;">A 6-digit verification code has been sent to your device app and registered email.</div>
+    </div>
+    <div class="otp-wrap">
+      <input class="obox" maxlength="1" oninput="otpNext(this)" type="text" inputmode="numeric">
+      <input class="obox" maxlength="1" oninput="otpNext(this)" type="text" inputmode="numeric">
+      <input class="obox" maxlength="1" oninput="otpNext(this)" type="text" inputmode="numeric">
+      <input class="obox" maxlength="1" oninput="otpNext(this)" type="text" inputmode="numeric">
+      <input class="obox" maxlength="1" oninput="otpNext(this)" type="text" inputmode="numeric">
+      <input class="obox" maxlength="1" oninput="otpNext(this)" type="text" inputmode="numeric">
+    </div>
+    <div style="text-align:center;font-size:12px;color:var(--muted);margin-bottom:20px;">Didn't receive it? <span style="color:var(--teal);font-weight:700;cursor:pointer;">Resend code</span></div>
+    <div style="padding:0 16px 12px;"><button class="btn btn-primary btn-full" onclick="go('scr_wearableConnected')">Verify &amp; Connect →</button></div>
+    <div class="istrip teal" style="font-size:11px;">🔒 Secure OAuth — your device password is never shared with EduGuardian.</div>
+  </div>
+</div>
+
+<!-- ═══ WEARABLE CONNECTED ═══ -->
+<div class="screen" id="scr_wearableConnected">
+  <div class="sbar light" style="background:white;"><span style="font-size:13px;font-weight:700;">9:41</span><span class="sicons">📶 🔋</span></div>
+  <div style="flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:24px;animation:slideUp .3s ease;">
+    <div class="success-icon">⌚</div>
+    <div style="font-family:'Instrument Serif',serif;font-size:22px;font-weight:700;text-align:center;margin-bottom:8px;">Device Connected!</div>
+    <div style="font-size:13px;color:var(--muted);text-align:center;margin-bottom:20px;">Sleep duration trends will now feed into your risk score as a supplementary signal.</div>
+    <div style="background:var(--teal-l);border-radius:var(--r);padding:16px;width:100%;margin-bottom:14px;border:1.5px solid var(--teal-m);">
+      <div style="font-size:12px;font-weight:700;color:var(--teal-d);margin-bottom:6px;">✅ Collecting: Sleep duration trends only</div>
+      <div style="font-size:12px;color:var(--muted);">❌ NOT collecting: Heart rate, GPS, or activity detail</div>
+    </div>
+    <div class="istrip amber" style="width:100%;margin:0 0 20px;font-size:12px;">Disconnect anytime from Settings. All data deleted on disconnect.</div>
+    <button class="btn btn-primary btn-full" onclick="go('scr_settings')">Done →</button>
+  </div>
+</div>
+
+<!-- ═══ SOCIAL MEDIA SETUP ═══ -->
+<div class="screen" id="scr_socialSetup">
+  <div class="sbar light" style="background:white;"><span style="font-size:13px;font-weight:700;">9:41</span><span class="sicons">📶 🔋</span></div>
+  <div class="tbar border"><button class="back light" onclick="go('scr_settings')">‹</button><span class="tbar-title light">Social Media Activity</span></div>
+  <div class="scroll no-pad" style="padding-bottom:20px;">
+    <div class="istrip amber" style="margin-top:12px;">⚠️ OPTIONAL — Posting frequency only — no content, no DMs read.</div>
+    <div class="pcard" onclick="go('scr_socialOTP')"><div class="pico" style="background:linear-gradient(45deg,#f09433,#dc2743,#bc1888);">📷</div><div><div style="font-size:14px;font-weight:700;">Instagram</div><div style="font-size:12px;color:var(--muted);">Posting frequency only</div></div><button class="btn btn-secondary btn-sm" style="margin-left:auto;width:auto;pointer-events:none;">Connect</button></div>
+    <div class="pcard" onclick="go('scr_socialOTP')"><div class="pico" style="background:#000;">🎵</div><div><div style="font-size:14px;font-weight:700;">TikTok</div><div style="font-size:12px;color:var(--muted);">Posting frequency only</div></div><button class="btn btn-secondary btn-sm" style="margin-left:auto;width:auto;pointer-events:none;">Connect</button></div>
+    <div class="pcard" onclick="go('scr_socialOTP')"><div class="pico" style="background:#1877F2;">📘</div><div><div style="font-size:14px;font-weight:700;">Facebook</div><div style="font-size:12px;color:var(--muted);">Posting frequency only</div></div><button class="btn btn-secondary btn-sm" style="margin-left:auto;width:auto;pointer-events:none;">Connect</button></div>
+    <div class="pcard" onclick="go('scr_socialOTP')"><div class="pico" style="background:#1DA1F2;">🐦</div><div><div style="font-size:14px;font-weight:700;">Twitter / X</div><div style="font-size:12px;color:var(--muted);">Posting frequency only</div></div><button class="btn btn-secondary btn-sm" style="margin-left:auto;width:auto;pointer-events:none;">Connect</button></div>
+  </div>
+</div>
+
+<!-- ═══ SOCIAL OTP ═══ -->
+<div class="screen" id="scr_socialOTP">
+  <div class="sbar light" style="background:white;"><span style="font-size:13px;font-weight:700;">9:41</span><span class="sicons">📶 🔋</span></div>
+  <div class="tbar border"><button class="back light" onclick="go('scr_socialSetup')">‹</button><span class="tbar-title light">Connect Platform</span></div>
+  <div class="scroll">
+    <div style="margin:12px 16px;background:var(--amber-l);border-radius:var(--r);padding:16px;border:1.5px solid var(--amber);">
+      <div style="font-size:13px;font-weight:700;color:var(--amber);margin-bottom:6px;">⚠️ Double Consent Required</div>
+      <div style="font-size:12px;color:var(--text);line-height:1.6;">EduGuardian will ONLY monitor posting frequency — how often you post, not what you post.</div>
+    </div>
+    <div class="citem" onclick="tglConsent(this)"><div class="ccheck"></div><div style="font-size:13px;font-weight:600;">I understand only posting frequency will be monitored.</div></div>
+    <div class="citem" style="margin-bottom:12px;" onclick="tglConsent(this)"><div class="ccheck"></div><div style="font-size:13px;font-weight:600;">I confirm I want to connect this platform to EduGuardian.</div></div>
+    <div style="padding:4px 16px 8px;font-size:10px;font-weight:700;color:var(--muted);letter-spacing:1.5px;text-transform:uppercase;">STEP 2 — VERIFY WITH OTP</div>
+    <div class="otp-wrap">
+      <input class="obox" maxlength="1" oninput="otpNext(this)" type="text" inputmode="numeric">
+      <input class="obox" maxlength="1" oninput="otpNext(this)" type="text" inputmode="numeric">
+      <input class="obox" maxlength="1" oninput="otpNext(this)" type="text" inputmode="numeric">
+      <input class="obox" maxlength="1" oninput="otpNext(this)" type="text" inputmode="numeric">
+      <input class="obox" maxlength="1" oninput="otpNext(this)" type="text" inputmode="numeric">
+      <input class="obox" maxlength="1" oninput="otpNext(this)" type="text" inputmode="numeric">
+    </div>
+    <div style="padding:0 16px 12px;"><button class="btn btn-primary btn-full" onclick="go('scr_settings')">Verify &amp; Connect Platform →</button></div>
+  </div>
+</div>
+
+<!-- ══════════════════ LECTURER ══════════════════ -->
+
+<!-- ═══ LECTURER DASHBOARD (L-01) ═══ -->
+<div class="screen" id="scr_lecturerDash">
+  <div class="sbar light" style="background:white;"><span style="font-size:13px;font-weight:700;">9:41</span><span class="sicons">📶 🔋</span></div>
+  <div style="background:white;padding:10px 16px 16px;display:flex;align-items:center;justify-content:space-between;border-bottom:1px solid var(--border);">
+    <div><div style="font-size:12px;color:var(--muted);">Welcome back,</div><div style="font-family:'Instrument Serif',serif;font-size:20px;">Dr. N. Silva 👨‍🏫</div></div>
+    <div style="display:flex;gap:8px;align-items:center;">
+      <!-- Notification bell for lecturer referrals -->
+      <button class="btn btn-sm" style="width:auto;background:var(--amber-l);color:var(--amber);border:1.5px solid var(--amber);font-size:11px;padding:6px 10px;position:relative;" onclick="go('scr_lecturerNotifs')">🔔 <span style="background:var(--red);color:white;border-radius:6px;padding:1px 5px;font-size:9px;">2</span></button>
+      <div class="tag tag-lecturer">Lecturer</div>
+    </div>
+  </div>
+  <div class="scroll">
+    <div style="margin:14px 16px 12px;background:linear-gradient(135deg,#3b6fba,#1d4ed8);border-radius:20px;padding:20px;">
+      <div style="color:rgba(255,255,255,.75);font-size:11px;font-weight:700;letter-spacing:1px;text-transform:uppercase;margin-bottom:4px;">MODULE</div>
+      <select style="background:rgba(255,255,255,.15);color:white;border:1px solid rgba(255,255,255,.3);border-radius:8px;padding:6px 10px;font-family:inherit;font-size:13px;font-weight:700;margin-bottom:12px;width:100%;">
+        <option>CST3391 — IPDP</option>
+        <option>CST3301 — Software Engineering</option>
+        <option>CST3302 — Networks</option>
+      </select>
+      <div style="display:flex;gap:10px;margin-bottom:10px;">
+        <div style="flex:1;background:rgba(255,255,255,.15);border-radius:10px;padding:12px;text-align:center;"><div style="font-size:22px;font-weight:800;color:white;">22</div><div style="font-size:10px;color:rgba(255,255,255,.7);">On Track</div></div>
+        <div style="flex:1;background:rgba(217,119,6,.3);border-radius:10px;padding:12px;text-align:center;"><div style="font-size:22px;font-weight:800;color:#fef3c7;">4</div><div style="font-size:10px;color:rgba(255,255,255,.7);">Declining</div></div>
+        <div style="flex:1;background:rgba(220,38,38,.3);border-radius:10px;padding:12px;text-align:center;"><div style="font-size:22px;font-weight:800;color:#fef2f2;">2</div><div style="font-size:10px;color:rgba(255,255,255,.7);">At Risk</div></div>
+      </div>
+      <div style="font-size:12px;color:rgba(255,255,255,.7);">Avg attendance: 81% · On-time: 74%</div>
+    </div>
+    <div class="qgrid">
+      <button class="qbtn" onclick="go('scr_studentList')"><span class="qi">👥</span><span class="qt">Student List</span><span class="qs">View engagement</span></button>
+      <button class="qbtn" onclick="go('scr_studentList')"><span class="qi">⚠️</span><span class="qt">At Risk</span><span class="qs">2 flagged</span></button>
+      <button class="qbtn" onclick="go('scr_referralForm')"><span class="qi">📢</span><span class="qt">Refer Student</span><span class="qs">To counsellor</span></button>
+      <button class="qbtn" onclick="go('scr_lecturerSettings')"><span class="qi">⚙️</span><span class="qt">Settings</span><span class="qs">Account, logout</span></button>
+    </div>
+  </div>
+</div>
+
+<!-- ═══ LECTURER NOTIFICATIONS ═══ -->
+<div class="screen" id="scr_lecturerNotifs">
+  <div class="sbar light" style="background:white;"><span style="font-size:13px;font-weight:700;">9:41</span><span class="sicons">📶 🔋</span></div>
+  <div class="tbar border"><button class="back light" onclick="go('scr_lecturerDash')">‹</button><span class="tbar-title light">Notifications</span></div>
+  <div class="scroll no-pad" style="padding-bottom:20px;">
+    <div class="aitem">
+      <div class="adot" style="background:var(--teal);"></div>
+      <div><div style="font-size:13px;font-weight:700;color:var(--teal);">Referral letter received</div><div style="font-size:12px;color:var(--muted);margin-top:2px;">You sent referral REF-2024-0047 for A.K. Perera has been acknowledged by Ms. K. Silva (Counsellor, Engineering Faculty).</div><div style="font-size:10px;color:var(--muted);margin-top:3px;">Today 10:22 AM</div></div>
+    </div>
+    <div class="aitem">
+      <div class="adot" style="background:var(--amber);"></div>
+      <div><div style="font-size:13px;font-weight:700;color:var(--amber);">Student attendance alert</div><div style="font-size:12px;color:var(--muted);margin-top:2px;">M.S. Fernando's attendance in CST3391 has dropped below 70% this week.</div><div style="font-size:10px;color:var(--muted);margin-top:3px;">Yesterday 2:00 PM</div></div>
+    </div>
+  </div>
+</div>
+
+<!-- ═══ STUDENT LIST (L-02) ═══ -->
+<div class="screen" id="scr_studentList">
+  <div class="sbar light" style="background:white;"><span style="font-size:13px;font-weight:700;">9:41</span><span class="sicons">📶 🔋</span></div>
+  <div class="tbar border"><button class="back light" onclick="go('scr_lecturerDash')">‹</button><span class="tbar-title light">CST3391 — Students</span></div>
+  <div style="padding:10px 16px;background:white;border-bottom:1px solid var(--border);"><input class="ifield" placeholder="🔍 Search students…" style="margin:0;padding:10px 14px;"></div>
+  <div style="display:flex;gap:8px;padding:10px 16px;background:white;border-bottom:1px solid var(--border);overflow-x:auto;">
+    <button class="btn btn-sm btn-primary" style="width:auto;white-space:nowrap;">All (28)</button>
+    <button class="btn btn-sm btn-red" style="width:auto;white-space:nowrap;">🔴 At Risk</button>
+    <button class="btn btn-sm btn-amber" style="width:auto;white-space:nowrap;">🟡 Declining</button>
+    <button class="btn btn-sm btn-secondary" style="width:auto;white-space:nowrap;">🟢 On Track</button>
+  </div>
+  <div class="scroll no-pad" style="padding-bottom:20px;">
+    <div class="sitem" onclick="go('scr_referralForm')">
+      <div class="sav" style="background:var(--red);">AK</div>
+      <div style="flex:1;"><div style="display:flex;align-items:center;gap:8px;"><span style="font-size:13px;font-weight:700;">A.K. Perera</span><div class="badge high">HIGH</div></div><div style="font-size:12px;color:var(--muted);margin-top:2px;">Attend: 58% · 2 missing tasks</div></div>
+      <button class="btn btn-sm btn-red" style="width:auto;font-size:11px;" onclick="event.stopPropagation();go('scr_referralForm')">Refer</button>
+    </div>
+    <div class="sitem" onclick="go('scr_referralForm')">
+      <div class="sav" style="background:var(--amber);">MS</div>
+      <div style="flex:1;"><div style="display:flex;align-items:center;gap:8px;"><span style="font-size:13px;font-weight:700;">M.S. Fernando</span><div class="badge amber">DECLINING</div></div><div style="font-size:12px;color:var(--muted);margin-top:2px;">Attend: 72% · 1 late</div></div>
+      <button class="btn btn-sm btn-amber" style="width:auto;font-size:11px;" onclick="event.stopPropagation();go('scr_referralForm')">Refer</button>
+    </div>
+    <div class="sitem">
+      <div class="sav" style="background:var(--teal);">RJ</div>
+      <div style="flex:1;"><div style="display:flex;align-items:center;gap:8px;"><span style="font-size:13px;font-weight:700;">R. Jayawardena</span><div class="badge low">ON TRACK</div></div><div style="font-size:12px;color:var(--muted);margin-top:2px;">Attend: 94% · All on-time</div></div>
+    </div>
+    <div style="padding:12px 16px;font-size:11px;color:var(--muted);background:var(--white);border-top:1px solid var(--border);">🔒 Personal, wearable and well-being data NOT shown to lecturers (RBAC enforced)</div>
+  </div>
+</div>
+
+<!-- ═══ REFERRAL FORM (L-03) ═══ -->
+<div class="screen" id="scr_referralForm">
+  <div class="sbar light" style="background:white;"><span style="font-size:13px;font-weight:700;">9:41</span><span class="sicons">📶 🔋</span></div>
+  <div class="tbar border"><button class="back light" onclick="go('scr_studentList')">‹</button><span class="tbar-title light">Refer to Counsellor</span></div>
+  <div class="scroll">
+    <div class="istrip blue" style="margin-top:12px;font-weight:700;">Student: A.K. Perera — CST3391</div>
+    <div class="igroup"><label class="ilabel">Reason for Referral</label>
+      <select class="iselect ifield"><option>Attendance — below threshold</option><option>Missing tasks</option><option>Observed behaviour change</option><option>Academic decline</option><option>Other</option></select>
+    </div>
+    <div style="padding:4px 16px 6px;font-size:10px;font-weight:700;color:var(--muted);letter-spacing:1.5px;text-transform:uppercase;">URGENCY LEVEL</div>
+    <div class="urg-row">
+      <button class="urb low sel" onclick="setUrg(this,'low')">Low</button>
+      <button class="urb med" onclick="setUrg(this,'med')">Medium</button>
+      <button class="urb high" onclick="setUrg(this,'high')">High</button>
+      <button class="urb crit" onclick="setUrg(this,'crit')">Critical</button>
+    </div>
+    <div class="igroup"><label class="ilabel">Optional Notes <span style="color:var(--muted);font-weight:400;text-transform:none;">(counsellor-only, confidential)</span></label>
+      <textarea class="ifield" rows="3" placeholder="Add context the counsellor should know…"></textarea>
+    </div>
+    <div class="istrip amber">⚠️ Anonymous — the student will not be told who referred them.</div>
+    <div style="padding:12px 16px 16px;"><button class="btn btn-primary btn-full" onclick="go('scr_referralConfirm')">Submit Referral →</button></div>
+  </div>
+</div>
+
+<!-- ═══ REFERRAL CONFIRMATION (L-04) ═══ -->
+<div class="screen" id="scr_referralConfirm">
+  <div class="sbar light" style="background:white;"><span style="font-size:13px;font-weight:700;">9:41</span><span class="sicons">📶 🔋</span></div>
+  <div style="flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:24px;animation:slideUp .3s ease;">
+    <div class="success-icon">📢</div>
+    <div style="font-family:'Instrument Serif',serif;font-size:22px;font-weight:700;text-align:center;margin-bottom:6px;">Referral Submitted!</div>
+    <div style="background:var(--white);border-radius:var(--r);padding:18px;width:100%;border:2px solid var(--teal);margin-bottom:14px;font-size:13px;">
+      <div style="display:flex;flex-direction:column;gap:8px;">
+        <div style="display:flex;gap:10px;"><span style="color:var(--muted);min-width:80px;">Student</span><span style="font-weight:700;">A.K. Perera</span></div>
+        <div style="display:flex;gap:10px;"><span style="color:var(--muted);min-width:80px;">Urgency</span><span style="font-weight:700;color:var(--amber);">Low</span></div>
+        <div style="display:flex;gap:10px;"><span style="color:var(--muted);min-width:80px;">Referral ID</span><span style="font-weight:700;font-family:monospace;">REF-2024-0047</span></div>
+        <div style="display:flex;gap:10px;"><span style="color:var(--muted);min-width:80px;">Status</span><span style="font-weight:700;color:var(--teal);">Counsellor notified ✓</span></div>
+      </div>
+    </div>
+    <div class="istrip amber" style="width:100%;margin:0 0 20px;font-size:11px;">🔒 Student remains anonymous as to who referred them.</div>
+    <button class="btn btn-primary btn-full" onclick="go('scr_studentList')">Back to Student List</button>
+  </div>
+</div>
+
+<!-- ═══ LECTURER SETTINGS ═══ -->
+<div class="screen" id="scr_lecturerSettings">
+  <div class="sbar light" style="background:white;"><span style="font-size:13px;font-weight:700;">9:41</span><span class="sicons">📶 🔋</span></div>
+  <div class="tbar border"><button class="back light" onclick="go('scr_lecturerDash')">‹</button><span class="tbar-title light">Lecturer Settings</span></div>
+  <div class="scroll no-pad" style="padding-bottom:20px;">
+    <div style="padding:12px 16px 4px;font-size:10px;font-weight:700;color:var(--muted);letter-spacing:1.5px;text-transform:uppercase;">ACCOUNT</div>
+    <div class="toggle-row" style="cursor:pointer;"><div><div style="font-size:14px;font-weight:600;">Change Password</div><div style="font-size:12px;color:var(--muted);">Update your login credentials</div></div><div style="color:var(--muted);">›</div></div>
+    <div style="padding:12px 16px 4px;font-size:10px;font-weight:700;color:var(--muted);letter-spacing:1.5px;text-transform:uppercase;">MODULE ACCESS</div>
+    <div style="padding:12px 16px;background:var(--white);border-bottom:1px solid var(--border);">
+      <div style="font-size:14px;font-weight:600;margin-bottom:8px;">Switch Active Module</div>
+      <div style="font-size:12px;color:var(--muted);margin-bottom:10px;">You are teaching multiple modules. Select the one you want to manage:</div>
+      <div style="display:flex;flex-direction:column;gap:8px;">
+        <label style="display:flex;align-items:center;gap:10px;cursor:pointer;padding:10px;background:var(--teal-l);border-radius:10px;border:1.5px solid var(--teal);">
+          <input type="radio" name="mod" checked style="accent-color:var(--teal);"> <span style="font-size:13px;font-weight:700;">CST3391 — IPDP</span>
+        </label>
+        <label style="display:flex;align-items:center;gap:10px;cursor:pointer;padding:10px;background:white;border-radius:10px;border:1.5px solid var(--border);">
+          <input type="radio" name="mod" style="accent-color:var(--teal);"> <span style="font-size:13px;font-weight:700;">CST3301 — Software Engineering</span>
+        </label>
+        <label style="display:flex;align-items:center;gap:10px;cursor:pointer;padding:10px;background:white;border-radius:10px;border:1.5px solid var(--border);">
+          <input type="radio" name="mod" style="accent-color:var(--teal);"> <span style="font-size:13px;font-weight:700;">CST3302 — Networks</span>
+        </label>
+      </div>
+      <button class="btn btn-secondary" style="width:auto;margin-top:10px;padding:8px 16px;font-size:12px;" onclick="go('scr_lecturerDash')">Switch Module</button>
+    </div>
+    <div style="padding:12px 16px 4px;font-size:10px;font-weight:700;color:var(--muted);letter-spacing:1.5px;text-transform:uppercase;">SESSION</div>
+    <div class="toggle-row" style="cursor:pointer;" onclick="go('scr_splash')">
+      <div><div style="font-size:14px;font-weight:700;color:var(--red);">🚪 Logout</div><div style="font-size:12px;color:var(--muted);">Sign out of your account</div></div>
+      <div style="color:var(--red);">›</div>
+    </div>
+  </div>
+</div>
+
+<!-- ══════════════════ COUNSELLOR ══════════════════ -->
+
+<!-- ═══ COUNSELLOR DASHBOARD (C-01) ═══ -->
+<div class="screen" id="scr_counsellorDash">
+  <div class="sbar light" style="background:white;"><span style="font-size:13px;font-weight:700;">9:41</span><span class="sicons">📶 🔋</span></div>
+  <div style="background:white;padding:10px 16px 16px;display:flex;align-items:center;justify-content:space-between;border-bottom:1px solid var(--border);">
+    <div><div style="font-size:12px;color:var(--muted);">Welcome back,</div><div style="font-family:'Instrument Serif',serif;font-size:20px;">Ms. K. Silva 💬</div></div>
+    <div style="display:flex;gap:8px;align-items:center;">
+      <button class="btn btn-sm" style="width:auto;background:var(--red-l);color:var(--red);border:1.5px solid var(--red);font-size:11px;padding:6px 10px;" onclick="go('scr_counsellorNotifs')">🔔 <span style="background:var(--red);color:white;border-radius:6px;padding:1px 5px;font-size:9px;">3</span></button>
+      <div class="tag tag-counsellor">Counsellor</div>
+    </div>
+  </div>
+  <div class="scroll">
+    <div style="margin:14px 16px 12px;background:linear-gradient(135deg,#d97706,#b45309);border-radius:20px;padding:20px;">
+      <div style="color:rgba(255,255,255,.75);font-size:11px;font-weight:700;letter-spacing:1px;text-transform:uppercase;margin-bottom:10px;">COHORT OVERVIEW — Week 9</div>
+      <div style="display:flex;gap:10px;margin-bottom:10px;">
+        <div style="flex:1;background:rgba(220,38,38,.3);border-radius:10px;padding:12px;text-align:center;"><div style="font-size:22px;font-weight:800;color:#fef2f2;">2</div><div style="font-size:10px;color:rgba(255,255,255,.7);">Critical</div></div>
+        <div style="flex:1;background:rgba(255,255,255,.18);border-radius:10px;padding:12px;text-align:center;"><div style="font-size:22px;font-weight:800;color:#fef3c7;">8</div><div style="font-size:10px;color:rgba(255,255,255,.7);">High Risk</div></div>
+        <div style="flex:1;background:rgba(22,163,74,.25);border-radius:10px;padding:12px;text-align:center;"><div style="font-size:22px;font-weight:800;color:#dcfce7;">74</div><div style="font-size:10px;color:rgba(255,255,255,.7);">Okay</div></div>
+      </div>
+      <div style="background:rgba(255,255,255,.14);border-radius:8px;padding:10px 12px;font-size:12px;color:rgba(255,255,255,.9);">🔔 3 new referrals · 📅 2 sessions today</div>
+    </div>
+    <div class="qgrid">
+      <button class="qbtn" onclick="go('scr_counsellorStudents')"><span class="qi">👤</span><span class="qt">Students</span><span class="qs">View profiles</span></button>
+      <button class="qbtn" onclick="go('scr_cohortAnalytics')"><span class="qi">📈</span><span class="qt">Analytics</span><span class="qs">Trends</span></button>
+      <button class="qbtn" onclick="go('scr_counsellorCalendar')"><span class="qi">📅</span><span class="qt">Appointments</span><span class="qs">2 today</span></button>
+      <button class="qbtn" onclick="go('scr_counsellorMessages')"><span class="qi">💬</span><span class="qt">Messages</span><span class="qs">3 unread</span></button>
+    </div>
+    <div style="padding:0 16px;"><button class="btn btn-outline btn-full" onclick="go('scr_counsellorSettings')">⚙️ Settings</button></div>
+  </div>
+</div>
+
+<!-- ═══ COUNSELLOR NOTIFICATIONS ═══ -->
+<div class="screen" id="scr_counsellorNotifs">
+  <div class="sbar light" style="background:white;"><span style="font-size:13px;font-weight:700;">9:41</span><span class="sicons">📶 🔋</span></div>
+  <div class="tbar border"><button class="back light" onclick="go('scr_counsellorDash')">‹</button><span class="tbar-title light">Notifications</span></div>
+  <div class="scroll no-pad" style="padding-bottom:20px;">
+    <!-- Crisis notification -->
+    <div class="aitem" style="background:var(--red-l);border-left:4px solid var(--red);">
+      <div class="adot" style="background:var(--red);"></div>
+      <div><div style="font-size:13px;font-weight:700;color:var(--red);">🆘 Student in crisis — Amasha Shehani</div><div style="font-size:12px;color:var(--muted);margin-top:2px;">Student triggered Emergency Support. Immediate contact required. Student's parent has also been notified.</div><div style="font-size:10px;color:var(--red);margin-top:3px;font-weight:700;">Just now</div></div>
+    </div>
+    <!-- Referral notification -->
+    <div class="aitem">
+      <div class="adot" style="background:var(--blue);"></div>
+      <div><div style="font-size:13px;font-weight:700;color:var(--blue);">New referral received</div><div style="font-size:12px;color:var(--muted);margin-top:2px;">Referral REF-2024-0047 from Dr. N. Silva (CST3391) for A.K. Perera — Engineering Faculty. Urgency: Low.</div><div style="font-size:10px;color:var(--muted);margin-top:3px;">Today 10:20 AM</div></div>
+    </div>
+    <div class="aitem">
+      <div class="adot" style="background:var(--amber);"></div>
+      <div><div style="font-size:13px;font-weight:700;color:var(--amber);">New referral received</div><div style="font-size:12px;color:var(--muted);margin-top:2px;">Referral REF-2024-0046 from Dr. R. Fernando (CST3301) for M.S. Fernando — Urgency: Medium.</div><div style="font-size:10px;color:var(--muted);margin-top:3px;">Yesterday 4:15 PM</div></div>
+    </div>
+  </div>
+</div>
+
+<!-- ═══ STUDENT PROFILES (C-02) ═══ -->
+<div class="screen" id="scr_counsellorStudents">
+  <div class="sbar light" style="background:white;"><span style="font-size:13px;font-weight:700;">9:41</span><span class="sicons">📶 🔋</span></div>
+  <div class="tbar border"><button class="back light" onclick="go('scr_counsellorDash')">‹</button><span class="tbar-title light">Student Profiles</span></div>
+  <div class="scroll no-pad" style="padding-bottom:20px;">
+    <div style="padding:8px 16px;font-size:11px;font-weight:700;color:var(--red);">🔴 CRITICAL</div>
+    <div class="sitem" onclick="go('scr_studentProfile')"><div class="sav" style="background:var(--red);">AK</div><div style="flex:1;"><div style="font-size:13px;font-weight:700;">A.K. Perera</div><div style="font-size:12px;color:var(--muted);">Risk: 78/100 · Referred by lecturer</div></div><div style="color:var(--muted);">›</div></div>
+    <div style="padding:8px 16px;font-size:11px;font-weight:700;color:var(--amber);">🟡 HIGH RISK</div>
+    <div class="sitem" onclick="go('scr_studentProfile')"><div class="sav" style="background:var(--amber);">MS</div><div style="flex:1;"><div style="font-size:13px;font-weight:700;">M.S. Fernando</div><div style="font-size:12px;color:var(--muted);">Risk: 64/100 · Self-referred</div></div><div style="color:var(--muted);">›</div></div>
+    <div class="sitem"><div class="sav" style="background:var(--amber);">TP</div><div style="flex:1;"><div style="font-size:13px;font-weight:700;">T. Pathirana</div><div style="font-size:12px;color:var(--muted);">Risk: 61/100 · Attendance flagged</div></div><div style="color:var(--muted);">›</div></div>
+    <div style="padding:8px 16px;font-size:11px;font-weight:700;color:var(--teal);">🟢 MONITORING</div>
+    <div class="sitem"><div class="sav" style="background:var(--teal);">RJ</div><div style="flex:1;"><div style="font-size:13px;font-weight:700;">R. Jayawardena</div><div style="font-size:12px;color:var(--muted);">Risk: 22/100 · Low</div></div><div style="color:var(--muted);">›</div></div>
+  </div>
+</div>
+
+<!-- ═══ STUDENT PROFILE DETAIL (C-02b) ═══ -->
+<div class="screen" id="scr_studentProfile">
+  <div class="sbar light" style="background:white;"><span style="font-size:13px;font-weight:700;">9:41</span><span class="sicons">📶 🔋</span></div>
+  <div class="tbar border"><button class="back light" onclick="go('scr_counsellorStudents')">‹</button><span class="tbar-title light">A.K. Perera — Profile</span></div>
+  <div class="scroll">
+    <div style="margin:12px 16px;background:var(--red-l);border-radius:var(--r);padding:16px;border:1.5px solid var(--red);text-align:center;">
+      <div style="font-size:28px;font-weight:800;color:var(--red);font-family:'Instrument Serif',serif;">78 / 100</div>
+      <div style="font-size:14px;font-weight:700;color:var(--red);">HIGH RISK</div>
+      <div style="font-size:12px;color:var(--muted);margin-top:4px;">Referred by: Lecturer (anonymous) · Reason: Attendance</div>
+    </div>
+    <div class="shdr"><h3>Signal Breakdown</h3></div>
+    <div class="card"><div style="display:flex;justify-content:space-between;margin-bottom:5px;"><span style="font-size:13px;font-weight:600;">Attendance (8 weeks)</span><span style="font-size:13px;font-weight:700;color:var(--red);">58%</span></div><div class="prog"><div class="prog-fill prog-red" style="width:58%;"></div></div></div>
+    <div class="card"><div style="font-size:13px;font-weight:600;margin-bottom:4px;">Assignment Submissions</div><div style="font-size:12px;color:var(--red);">4 missed in last 3 weeks</div></div>
+    <div class="card"><div style="display:flex;justify-content:space-between;margin-bottom:5px;"><span style="font-size:13px;font-weight:600;">Sleep avg (wearable)</span><span style="font-size:13px;font-weight:700;color:var(--amber);">5.1h</span></div><div class="prog"><div class="prog-fill prog-amber" style="width:51%;"></div></div><div style="font-size:11px;color:var(--amber);margin-top:4px;">Below 6h threshold</div></div>
+    <div style="display:flex;gap:10px;padding:0 16px 16px;">
+      <button class="btn btn-primary" style="flex:1;" onclick="go('scr_outreachSent')">💬 Send Outreach</button>
+      <button class="btn btn-secondary" style="flex:1;" onclick="go('scr_counsellorCalendar')">📅 Book Session</button>
+    </div>
+  </div>
+</div>
+
+<!-- ═══ COHORT ANALYTICS (C-03) — With working filter buttons ═══ -->
+<div class="screen" id="scr_cohortAnalytics">
+  <div class="sbar light" style="background:white;"><span style="font-size:13px;font-weight:700;">9:41</span><span class="sicons">📶 🔋</span></div>
+  <div class="tbar border"><button class="back light" onclick="go('scr_counsellorDash')">‹</button><span class="tbar-title light">Cohort Analytics</span></div>
+  <div class="scroll">
+    <!-- Filter buttons -->
+    <div style="display:flex;gap:8px;padding:10px 16px;overflow-x:auto;">
+      <button class="filter-btn active" onclick="filterAnalytics(this,'faculty')">Faculty</button>
+      <button class="filter-btn" onclick="filterAnalytics(this,'year')">Year Group</button>
+      <button class="filter-btn" onclick="filterAnalytics(this,'time')">Time Period</button>
+    </div>
+    <!-- Dynamic content area -->
+    <div id="analyticsContent">
+      <div class="shdr"><h3>Risk by Faculty — Week 9</h3></div>
+      <div class="card" style="padding:16px;">
+        <div style="font-size:10px;color:var(--muted);margin-bottom:8px;">Average cohort risk score by faculty</div>
+        <div class="barchart">
+          <div class="bar" style="height:32%;background:var(--teal-l);border:2px solid var(--teal);"></div>
+          <div class="bar" style="height:65%;background:var(--amber-l);border:2px solid var(--amber);"></div>
+          <div class="bar" style="height:82%;background:var(--red-l);border:2px solid var(--red);"></div>
+          <div class="bar" style="height:45%;background:var(--teal-l);border:2px solid var(--teal);"></div>
+          <div class="bar" style="height:38%;background:var(--teal-l);border:2px solid var(--teal);"></div>
+        </div>
+        <div style="display:flex;justify-content:space-between;font-size:9px;color:var(--muted);margin-top:4px;"><span>Science</span><span>Arts</span><span>Eng.</span><span>Law</span><span>Med.</span></div>
+      </div>
+      <div class="shdr"><h3>Risk Distribution</h3></div>
+      <div class="card">
+        <div style="display:flex;flex-direction:column;gap:8px;">
+          <div><div style="display:flex;justify-content:space-between;font-size:12px;margin-bottom:4px;"><span>Engineering</span><span style="font-weight:700;color:var(--red);">32% at risk</span></div><div class="prog"><div class="prog-fill prog-red" style="width:32%;"></div></div></div>
+          <div><div style="display:flex;justify-content:space-between;font-size:12px;margin-bottom:4px;"><span>Science</span><span style="font-weight:700;color:var(--teal);">18% at risk</span></div><div class="prog"><div class="prog-fill prog-teal" style="width:18%;"></div></div></div>
+          <div><div style="display:flex;justify-content:space-between;font-size:12px;margin-bottom:4px;"><span>Arts</span><span style="font-weight:700;color:var(--amber);">24% at risk</span></div><div class="prog"><div class="prog-fill prog-amber" style="width:24%;"></div></div></div>
+          <div><div style="display:flex;justify-content:space-between;font-size:12px;margin-bottom:4px;"><span>Law</span><span style="font-weight:700;color:var(--teal);">15% at risk</span></div><div class="prog"><div class="prog-fill prog-teal" style="width:15%;"></div></div></div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ═══ COUNSELLOR CALENDAR (C-04) — With Set Availability & Block Time ═══ -->
+<div class="screen" id="scr_counsellorCalendar">
+  <div class="sbar light" style="background:white;"><span style="font-size:13px;font-weight:700;">9:41</span><span class="sicons">📶 🔋</span></div>
+  <div class="tbar border"><button class="back light" onclick="go('scr_counsellorDash')">‹</button><span class="tbar-title light">Appointments</span></div>
+  <div class="scroll">
+    <div class="week">
+      <button class="day sel has" onclick="selDay(this)"><span class="dn">14</span><span class="dl">MON</span></button>
+      <button class="day" onclick="selDay(this)"><span class="dn">15</span><span class="dl">TUE</span></button>
+      <button class="day has" onclick="selDay(this)"><span class="dn">16</span><span class="dl">WED</span></button>
+      <button class="day unavail" style="pointer-events:none;" title="Unavailable"><span class="dn">17</span><span class="dl">THU</span></button>
+      <button class="day has" onclick="selDay(this)"><span class="dn">18</span><span class="dl">FRI</span></button>
+    </div>
+    <div style="padding:4px 16px 6px;font-size:10px;color:var(--muted);font-size:10px;">🟡 Amber day = has appointments · 🔴 Grey day = unavailable/blocked</div>
+    <div style="padding:6px 16px;font-size:11px;font-weight:700;color:var(--amber);">TODAY — MONDAY 14 JAN</div>
+    <div class="card teal clickable" onclick="go('scr_studentProfile')">
+      <div style="display:flex;justify-content:space-between;align-items:flex-start;">
+        <div><div style="font-size:13px;font-weight:700;">Amasha Shehani</div><div style="font-size:12px;color:var(--muted);margin-top:2px;">Concern: Academic stress · Self-referred</div></div>
+        <div style="text-align:right;"><div style="font-size:15px;font-weight:800;font-family:'Instrument Serif',serif;">10:00 AM</div><div style="font-size:11px;color:var(--muted);">🏢 Room 204</div></div>
+      </div>
+    </div>
+    <div class="card amber clickable" onclick="go('scr_studentProfile')">
+      <div style="display:flex;justify-content:space-between;align-items:flex-start;">
+        <div><div style="font-size:13px;font-weight:700;">A.K. Perera</div><div style="font-size:12px;color:var(--muted);margin-top:2px;">Concern: Attendance · Referred by Lecturer</div></div>
+        <div style="text-align:right;"><div style="font-size:15px;font-weight:800;font-family:'Instrument Serif',serif;">2:00 PM</div><div style="font-size:11px;color:var(--muted);">💻 Online</div></div>
+      </div>
+    </div>
+    <div style="display:flex;gap:10px;padding:4px 16px 16px;">
+      <button class="btn btn-secondary" style="flex:1;font-size:12px;" onclick="go('scr_setAvailability')">📅 Set Availability</button>
+      <button class="btn btn-outline" style="flex:1;font-size:12px;" onclick="go('scr_blockTime')">🚫 Block Time</button>
+    </div>
+  </div>
+</div>
+
+<!-- ═══ SET AVAILABILITY (NEW) ═══ -->
+<div class="screen" id="scr_setAvailability">
+  <div class="sbar light" style="background:white;"><span style="font-size:13px;font-weight:700;">9:41</span><span class="sicons">📶 🔋</span></div>
+  <div class="tbar border"><button class="back light" onclick="go('scr_counsellorCalendar')">‹</button><span class="tbar-title light">Set Availability</span></div>
+  <div class="scroll">
+    <div class="istrip teal" style="margin-top:12px;">📅 Set the days and times you are available for student appointments. Students will only be able to book the slots you mark as available.</div>
+    <div style="padding:8px 16px 4px;font-size:10px;font-weight:700;color:var(--muted);letter-spacing:1.5px;text-transform:uppercase;">JANUARY 2025</div>
+    <div style="padding:0 16px;display:grid;grid-template-columns:repeat(7,1fr);gap:4px;margin-bottom:12px;">
+      <div style="font-size:9px;font-weight:700;color:var(--muted);text-align:center;padding:4px 0;">M</div>
+      <div style="font-size:9px;font-weight:700;color:var(--muted);text-align:center;padding:4px 0;">T</div>
+      <div style="font-size:9px;font-weight:700;color:var(--muted);text-align:center;padding:4px 0;">W</div>
+      <div style="font-size:9px;font-weight:700;color:var(--muted);text-align:center;padding:4px 0;">T</div>
+      <div style="font-size:9px;font-weight:700;color:var(--muted);text-align:center;padding:4px 0;">F</div>
+      <div style="font-size:9px;font-weight:700;color:var(--muted);text-align:center;padding:4px 0;">S</div>
+      <div style="font-size:9px;font-weight:700;color:var(--muted);text-align:center;padding:4px 0;">S</div>
+      <div></div>
+      <div class="cal-cell empty">1</div>
+      <div class="cal-cell empty">2</div>
+      <div class="cal-cell empty">3</div>
+      <div class="cal-cell empty">4</div>
+      <div class="cal-cell empty">5</div>
+      <div class="cal-cell empty">6</div>
+      <div class="cal-cell has-appt" onclick="toggleCalCell(this)">7</div>
+      <div class="cal-cell empty" onclick="toggleCalCell(this)">8</div>
+      <div class="cal-cell has-appt" onclick="toggleCalCell(this)">9</div>
+      <div class="cal-cell blocked" onclick="toggleCalCell(this)">10</div>
+      <div class="cal-cell has-appt" onclick="toggleCalCell(this)">11</div>
+      <div class="cal-cell empty">12</div>
+      <div class="cal-cell empty">13</div>
+      <div class="cal-cell today">14</div>
+      <div class="cal-cell empty" onclick="toggleCalCell(this)">15</div>
+      <div class="cal-cell has-appt" onclick="toggleCalCell(this)">16</div>
+      <div class="cal-cell blocked">17</div>
+      <div class="cal-cell has-appt" onclick="toggleCalCell(this)">18</div>
+      <div class="cal-cell empty">19</div>
+      <div class="cal-cell empty">20</div>
+    </div>
+    <div style="display:flex;gap:10px;padding:0 16px 10px;">
+      <div style="display:flex;align-items:center;gap:6px;"><div style="width:12px;height:12px;border-radius:3px;background:var(--teal);"></div><span style="font-size:11px;">Today</span></div>
+      <div style="display:flex;align-items:center;gap:6px;"><div style="width:12px;height:12px;border-radius:3px;background:var(--amber-l);border:1.5px solid var(--amber);"></div><span style="font-size:11px;">Available</span></div>
+      <div style="display:flex;align-items:center;gap:6px;"><div style="width:12px;height:12px;border-radius:3px;background:var(--red-l);border:1.5px solid var(--red);"></div><span style="font-size:11px;">Blocked</span></div>
+    </div>
+    <div style="padding:4px 16px 8px;font-size:10px;font-weight:700;color:var(--muted);letter-spacing:1.5px;text-transform:uppercase;">AVAILABLE TIMES ON SELECTED DAYS</div>
+    <div style="padding:0 16px;"><div style="font-size:12px;color:var(--muted);margin-bottom:8px;">Tap time slots to toggle your availability:</div></div>
+    <div class="slot-grid">
+      <button class="slot sel" onclick="selSlot(this)">8:00 AM</button>
+      <button class="slot sel" onclick="selSlot(this)">9:00 AM</button>
+      <button class="slot sel" onclick="selSlot(this)">10:00 AM</button>
+      <button class="slot sel" onclick="selSlot(this)">11:00 AM</button>
+      <button class="slot" onclick="selSlot(this)">12:00 PM</button>
+      <button class="slot sel" onclick="selSlot(this)">2:00 PM</button>
+      <button class="slot sel" onclick="selSlot(this)">3:00 PM</button>
+      <button class="slot" onclick="selSlot(this)">4:00 PM</button>
+    </div>
+    <div style="padding:0 16px 16px;"><button class="btn btn-primary btn-full" onclick="go('scr_counsellorCalendar')">Save Availability →</button></div>
+  </div>
+</div>
+
+<!-- ═══ BLOCK TIME (NEW) ═══ -->
+<div class="screen" id="scr_blockTime">
+  <div class="sbar light" style="background:white;"><span style="font-size:13px;font-weight:700;">9:41</span><span class="sicons">📶 🔋</span></div>
+  <div class="tbar border"><button class="back light" onclick="go('scr_counsellorCalendar')">‹</button><span class="tbar-title light">Block Time</span></div>
+  <div class="scroll">
+    <div class="istrip amber" style="margin-top:12px;">🚫 Block time means students CANNOT book appointments during these times. Use this for meetings, training, sick days, or personal leave.</div>
+    <div class="igroup"><label class="ilabel">Reason for Blocking</label>
+      <select class="iselect ifield"><option>Personal leave</option><option>Sick day</option><option>Training/workshop</option><option>Team meeting</option><option>Trip/conference</option><option>Other</option></select>
+    </div>
+    <div class="igroup"><label class="ilabel">From Date</label><input class="ifield" type="date" value="2025-01-17"></div>
+    <div class="igroup"><label class="ilabel">To Date</label><input class="ifield" type="date" value="2025-01-17"></div>
+    <div class="igroup"><label class="ilabel">From Time</label><input class="ifield" type="time" value="09:00"></div>
+    <div class="igroup"><label class="ilabel">To Time</label><input class="ifield" type="time" value="17:00"></div>
+    <div class="igroup"><label class="ilabel">Notes (optional)</label><input class="ifield" placeholder="e.g. Away at faculty conference"></div>
+    <div style="padding:0 16px 16px;"><button class="btn btn-red-solid btn-full" onclick="go('scr_counsellorCalendar')">🚫 Block This Time →</button></div>
+  </div>
+</div>
+
+<!-- ═══ OUTREACH SENT (C-05) ═══ -->
+<div class="screen" id="scr_outreachSent">
+  <div class="sbar light" style="background:white;"><span style="font-size:13px;font-weight:700;">9:41</span><span class="sicons">📶 🔋</span></div>
+  <div style="flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:24px;animation:slideUp .3s ease;">
+    <div class="success-icon">💬</div>
+    <div style="font-family:'Instrument Serif',serif;font-size:22px;font-weight:700;text-align:center;margin-bottom:6px;">Outreach Sent!</div>
+    <div style="background:var(--white);border-radius:var(--r);padding:18px;width:100%;border:2px solid var(--teal);margin-bottom:14px;font-size:13px;">
+      <div style="display:flex;flex-direction:column;gap:8px;">
+        <div style="display:flex;gap:10px;"><span style="color:var(--muted);min-width:80px;">To</span><span style="font-weight:700;">A.K. Perera</span></div>
+        <div style="display:flex;gap:10px;"><span style="color:var(--muted);min-width:80px;">Status</span><span style="font-weight:700;color:var(--teal);">Notified via in-app alert ✓</span></div>
+        <div style="display:flex;gap:10px;"><span style="color:var(--muted);min-width:80px;">Logged</span><span style="font-weight:700;">In student case record ✓</span></div>
+      </div>
+    </div>
+    <div class="istrip teal" style="width:100%;margin:0 0 10px;font-size:11px;">💬 Student can reply through their message thread</div>
+    <div class="istrip amber" style="width:100%;margin:0 0 20px;font-size:11px;">🔒 Message content NOT shared with lecturers or parents</div>
+    <button class="btn btn-primary btn-full" onclick="go('scr_studentProfile')">Back to Student Profile</button>
+  </div>
+</div>
+
+<!-- ═══ COUNSELLOR MESSAGES ═══ -->
+<div class="screen" id="scr_counsellorMessages">
+  <div class="sbar light" style="background:white;"><span style="font-size:13px;font-weight:700;">9:41</span><span class="sicons">📶 🔋</span></div>
+  <div class="tbar border"><button class="back light" onclick="go('scr_counsellorDash')">‹</button><span class="tbar-title light">Messages</span></div>
+  <div class="scroll no-pad" style="padding-bottom:20px;">
+    <div class="sitem" style="background:var(--teal-l);" onclick="go('scr_counsellorChat')">
+      <div class="sav" style="background:var(--teal);">AS</div>
+      <div style="flex:1;"><div style="font-size:13px;font-weight:700;">Amasha Shehani</div><div style="font-size:12px;color:var(--muted);">Yes please, that would really help.</div><div style="font-size:10px;color:var(--teal);margin-top:2px;">9:42 AM · Unread</div></div>
+      <div style="min-width:18px;height:18px;border-radius:9px;background:var(--red);color:white;font-size:10px;font-weight:700;display:flex;align-items:center;justify-content:center;padding:0 4px;">1</div>
+    </div>
+    <div class="sitem" onclick="go('scr_counsellorChat')">
+      <div class="sav" style="background:var(--amber);">AK</div>
+      <div style="flex:1;"><div style="font-size:13px;font-weight:700;">A.K. Perera</div><div style="font-size:12px;color:var(--muted);">Thank you for reaching out.</div><div style="font-size:10px;color:var(--muted);margin-top:2px;">Mon 3:20 PM</div></div>
+    </div>
+  </div>
+</div>
+
+<!-- ═══ COUNSELLOR CHAT (with working send + voice) ═══ -->
+<div class="screen" id="scr_counsellorChat">
+  <div class="sbar light" style="background:white;"><span style="font-size:13px;font-weight:700;">9:41</span><span class="sicons">📶 🔋</span></div>
+  <div class="tbar border">
+    <button class="back light" onclick="go('scr_counsellorMessages')">‹</button>
+    <div style="display:flex;align-items:center;gap:10px;"><div style="width:36px;height:36px;border-radius:50%;background:var(--teal);color:white;display:flex;align-items:center;justify-content:center;font-weight:700;font-size:12px;">AS</div><div><div style="font-size:14px;font-weight:700;">Amasha Shehani</div><div style="font-size:11px;color:var(--teal);">● Online</div></div></div>
+  </div>
+  <div class="scroll no-pad" id="cMsgScroll" style="padding-bottom:72px;background:#f0f4f8;">
+    <div style="padding:14px 0 6px;" id="cMsgContainer">
+      <div class="mrow out"><div class="mbub out">Hi Amasha, I noticed your risk score changed this week. How are you feeling?</div></div>
+      <div class="mrow"><div class="mav" style="background:var(--teal);">AS</div><div class="mbub in">Honestly a bit overwhelmed with the deadlines. I need some support.</div></div>
+      <div class="mrow out"><div class="mbub out">That's completely okay. Would you like to book a session this week?</div></div>
+      <div class="mrow"><div class="mav" style="background:var(--teal);">AS</div><div class="mbub in">Yes please, that would really help. 😊</div></div>
+    </div>
+  </div>
+  <div style="position:absolute;bottom:0;left:0;right:0;background:white;border-top:1px solid var(--border);padding:10px 12px;display:flex;gap:8px;align-items:center;">
+    <button class="btn" style="width:40px;height:40px;padding:0;border-radius:50%;background:var(--teal-l);border:1.5px solid var(--teal-m);font-size:18px;" onclick="toggleCVoice()">🎙️</button>
+    <input id="cMsgInput" class="ifield" placeholder="Reply…" style="flex:1;padding:10px 14px;margin:0;font-size:13px;" onkeydown="if(event.key==='Enter')sendCMsg()">
+    <button class="btn btn-primary" style="width:44px;height:44px;padding:0;border-radius:50%;font-size:17px;" onclick="sendCMsg()">▶</button>
+  </div>
+</div>
+
+<!-- ═══ COUNSELLOR SETTINGS (NEW) ═══ -->
+<div class="screen" id="scr_counsellorSettings">
+  <div class="sbar light" style="background:white;"><span style="font-size:13px;font-weight:700;">9:41</span><span class="sicons">📶 🔋</span></div>
+  <div class="tbar border"><button class="back light" onclick="go('scr_counsellorDash')">‹</button><span class="tbar-title light">Settings</span></div>
+  <div class="scroll no-pad" style="padding-bottom:20px;">
+    <div style="padding:12px 16px 4px;font-size:10px;font-weight:700;color:var(--muted);letter-spacing:1.5px;text-transform:uppercase;">ACCOUNT</div>
+    <div class="toggle-row" style="cursor:pointer;"><div><div style="font-size:14px;font-weight:600;">Change Password</div><div style="font-size:12px;color:var(--muted);">Update your login credentials</div></div><div style="color:var(--muted);">›</div></div>
+    <div class="toggle-row" style="cursor:pointer;"><div><div style="font-size:14px;font-weight:600;">Profile &amp; Contact Info</div><div style="font-size:12px;color:var(--muted);">Update your name, email, phone</div></div><div style="color:var(--muted);">›</div></div>
+    <div style="padding:12px 16px 4px;font-size:10px;font-weight:700;color:var(--muted);letter-spacing:1.5px;text-transform:uppercase;">NOTIFICATIONS</div>
+    <div class="toggle-row" onclick="tglToggle(this)"><div><div style="font-size:14px;font-weight:600;">New referral alerts</div><div style="font-size:12px;color:var(--muted);">When a lecturer submits a referral</div></div><div class="tog on"></div></div>
+    <div class="toggle-row" onclick="tglToggle(this)"><div><div style="font-size:14px;font-weight:600;">Crisis alerts</div><div style="font-size:12px;color:var(--muted);">When a student triggers emergency support</div></div><div class="tog on locked"></div></div>
+    <div class="toggle-row" onclick="tglToggle(this)"><div><div style="font-size:14px;font-weight:600;">Appointment reminders</div><div style="font-size:12px;color:var(--muted);">15 min before each session</div></div><div class="tog on"></div></div>
+    <div style="padding:12px 16px 4px;font-size:10px;font-weight:700;color:var(--muted);letter-spacing:1.5px;text-transform:uppercase;">SESSION</div>
+    <div class="toggle-row" style="cursor:pointer;" onclick="go('scr_splash')">
+      <div><div style="font-size:14px;font-weight:700;color:var(--red);">🚪 Logout</div><div style="font-size:12px;color:var(--muted);">Sign out of your account</div></div>
+      <div style="color:var(--red);">›</div>
+    </div>
+  </div>
+</div>
+
+<!-- ══════════════════ PARENT ══════════════════ -->
+
+<!-- ═══ PARENT DASHBOARD (P-01) ═══ -->
+<div class="screen" id="scr_parentDash">
+  <div class="sbar light" style="background:white;"><span style="font-size:13px;font-weight:700;">9:41</span><span class="sicons">📶 🔋</span></div>
+  <div style="background:white;padding:10px 16px 16px;display:flex;align-items:center;justify-content:space-between;border-bottom:1px solid var(--border);">
+    <div><div style="font-size:12px;color:var(--muted);">Parent View</div><div style="font-family:'Instrument Serif',serif;font-size:20px;">Amasha's Status 👨‍👩‍👧</div></div>
+    <div style="display:flex;gap:8px;align-items:center;">
+      <button class="btn btn-sm" style="width:auto;background:var(--teal-l);color:var(--teal);border:1.5px solid var(--teal-m);font-size:11px;padding:6px 10px;" onclick="go('scr_parentAlert')">🔔 Alert</button>
+      <div class="tag tag-parent">Parent</div>
+    </div>
+  </div>
+  <div class="scroll">
+    <div style="text-align:center;padding:28px 20px 20px;">
+      <div class="parent-big pbs-good">🟢</div>
+      <div style="font-family:'Instrument Serif',serif;font-size:24px;font-weight:700;margin-bottom:4px;">GOOD</div>
+      <div style="font-size:13px;color:var(--muted);">General well-being status</div>
+      <div style="font-size:11px;color:var(--muted);margin-top:4px;">Last updated: Monday 13 Jan · Weekly summary</div>
+    </div>
+    <div class="card green"><div style="font-size:14px;font-weight:700;color:var(--green);text-align:center;">Active and attending regularly</div><div style="font-size:12px;color:var(--muted);text-align:center;margin-top:4px;">Overall engagement this week</div></div>
+    <div class="istrip amber" style="text-align:center;">⚠️ Critical alerts come immediately — not waiting for weekly summary. Only linked after your child enables it in their Settings.</div>
+    <div style="padding:0 16px 16px;"><button class="btn btn-outline btn-full" onclick="go('scr_parentConsent')">⚙️ Notification Preferences</button></div>
+  </div>
+</div>
+
+<!-- ═══ PARENT CRITICAL ALERT (P-02) ═══ -->
+<div class="screen" id="scr_parentAlert">
+  <div class="sbar dark" style="background:var(--red);"><span style="font-size:13px;font-weight:700;color:white;">9:41</span><span class="sicons" style="color:white;">📶 🔋</span></div>
+  <div style="background:var(--red);padding:18px 16px 32px;text-align:center;">
+    <div style="font-size:36px;margin-bottom:8px;">⚠️</div>
+    <div style="font-family:'Instrument Serif',serif;color:white;font-size:22px;margin-bottom:4px;">Critical Alert</div>
+    <div style="color:rgba(255,255,255,.8);font-size:13px;">Action Required — Your child may need support</div>
+  </div>
+  <div class="scroll no-pad" style="background:var(--bg);border-radius:22px 22px 0 0;margin-top:-14px;padding-top:20px;padding-bottom:20px;">
+    <div class="istrip red" style="border:1.5px solid var(--red);">
+      <div style="font-size:15px;font-weight:700;margin-bottom:6px;">🔴 Amasha triggered the emergency support button. She may need your support right now.</div>
+      <div style="font-size:13px;opacity:.8;">The university counsellor has been notified and is taking action.</div>
+    </div>
+    <div class="card"><div style="font-size:13px;font-weight:700;margin-bottom:6px;">📞 University Counselling</div><div style="font-size:20px;font-weight:800;color:var(--teal);font-family:'Instrument Serif',serif;">0XX XXX XXXX</div></div>
+    <div class="card"><div style="font-size:13px;font-weight:700;margin-bottom:6px;">📱 Amasha's Phone</div><div style="font-size:20px;font-weight:800;color:var(--blue);font-family:'Instrument Serif',serif;">0XX XXX XXXX</div></div>
+    <div style="padding:0 16px;"><button class="btn btn-primary btn-full" onclick="go('scr_parentDash')">✓ Acknowledge Alert</button></div>
+    <div style="padding:10px 16px;font-size:11px;color:var(--muted);text-align:center;">Only triggered at CRITICAL threshold — not for every warning</div>
+  </div>
+</div>
+
+<!-- ═══ PARENT CONSENT MANAGEMENT (P-03) ═══ -->
+<div class="screen" id="scr_parentConsent">
+  <div class="sbar light" style="background:white;"><span style="font-size:13px;font-weight:700;">9:41</span><span class="sicons">📶 🔋</span></div>
+  <div class="tbar border"><button class="back light" onclick="go('scr_parentDash')">‹</button><span class="tbar-title light">Notification Preferences</span></div>
+  <div class="scroll no-pad" style="padding-bottom:20px;">
+    <div class="istrip teal" style="margin-top:12px;font-weight:700;">Linked student: Amasha Shehani ✓</div>
+    <div class="toggle-row" onclick="tglToggle(this)"><div><div style="font-size:14px;font-weight:600;">Receive critical alerts only</div><div style="font-size:12px;color:var(--muted);">Recommended — immediate notification in crisis</div></div><div class="tog on"></div></div>
+    <div class="toggle-row" onclick="tglToggle(this)"><div><div style="font-size:14px;font-weight:600;">Weekly general summary</div><div style="font-size:12px;color:var(--muted);">General well-being status once per week</div></div><div class="tog"></div></div>
+    <div class="istrip amber" style="margin-top:8px;">⚠️ Your child controls this permission. They may revoke your access at any time from their Settings.</div>
+  </div>
+</div>
+
+  </div><!-- /phone-inner -->
+</div><!-- /phone -->
+
+<!-- ═══ NAVIGATION PANEL ═══ -->
+<div class="panel" id="navPanel">
+  <h2>EduGuardian</h2>
+  <p class="psub">Interactive Prototype · v4 · CST3391 · M01118087</p>
+
+  <div class="psec">🔗 SHARED / ONBOARDING</div>
+  <div class="pstep" onclick="go('scr_splash')" id="p_scr_splash"><div class="pnum">01</div><div><div class="ptitle">Splash / Onboarding</div><div class="pdesc">Logo · Get Started · carousel</div></div></div>
+  <div class="pstep" onclick="go('scr_roleSelect')" id="p_scr_roleSelect"><div class="pnum">02</div><div><div class="ptitle">Role Selection</div><div class="pdesc">Student / Lecturer / Counsellor / Parent</div></div></div>
+  <div class="pstep" onclick="go('scr_loginStudent')" id="p_scr_loginStudent"><div class="pnum">02a</div><div><div class="ptitle">Student Login</div><div class="pdesc">With working Forgot Password</div></div></div>
+  <div class="pstep" onclick="go('scr_forgotPhone')" id="p_scr_forgotPhone"><div class="pnum">FP-1</div><div><div class="ptitle">Forgot Password — Phone</div><div class="pdesc">Enter registered phone number</div></div></div>
+  <div class="pstep" onclick="go('scr_forgotOTP')" id="p_scr_forgotOTP"><div class="pnum">FP-2</div><div><div class="ptitle">Forgot Password — OTP</div><div class="pdesc">6-digit SMS OTP verify</div></div></div>
+  <div class="pstep" onclick="go('scr_forgotReset')" id="p_scr_forgotReset"><div class="pnum">FP-3</div><div><div class="ptitle">Forgot Password — Reset</div><div class="pdesc">Set new password</div></div></div>
+  <div class="pstep" onclick="go('scr_loginLecturer')" id="p_scr_loginLecturer"><div class="pnum">02b</div><div><div class="ptitle">Lecturer Login</div><div class="pdesc">Staff email</div></div></div>
+  <div class="pstep" onclick="go('scr_loginCounsellor')" id="p_scr_loginCounsellor"><div class="pnum">02c</div><div><div class="ptitle">Counsellor Login</div><div class="pdesc">Counsellor ID</div></div></div>
+  <div class="pstep" onclick="go('scr_loginParent')" id="p_scr_loginParent"><div class="pnum">02d</div><div><div class="ptitle">Parent Login</div><div class="pdesc">Personal email</div></div></div>
+  <div class="pstep" onclick="go('scr_register')" id="p_scr_register"><div class="pnum">03</div><div><div class="ptitle">Student Registration</div><div class="pdesc">Faculty · year · emergency contact</div></div></div>
+  <div class="pstep" onclick="go('scr_consent')" id="p_scr_consent"><div class="pnum">04</div><div><div class="ptitle">Data Consent</div><div class="pdesc">Mandatory + optional toggles</div></div></div>
+
+  <div class="psec">🎓 STUDENT SCREENS</div>
+  <div class="pstep" onclick="go('scr_studentDash')" id="p_scr_studentDash"><div class="pnum">S-01</div><div><div class="ptitle">Student Dashboard</div><div class="pdesc">Risk + Reminders (no get started)</div></div></div>
+  <div class="pstep" onclick="go('scr_riskDetail')" id="p_scr_riskDetail"><div class="pnum">S-02</div><div><div class="ptitle">Risk Detail</div><div class="pdesc">Signal breakdown · 8-week trend</div></div></div>
+  <div class="pstep" onclick="go('scr_academic')" id="p_scr_academic"><div class="pnum">S-03</div><div><div class="ptitle">Academic Overview</div><div class="pdesc">Module-by-module</div></div></div>
+  <div class="pstep" onclick="go('scr_guidance')" id="p_scr_guidance"><div class="pnum">S-04</div><div><div class="ptitle">Guidance &amp; Recommendations</div><div class="pdesc">Reminders only — no get started</div></div></div>
+  <div class="pstep" onclick="go('scr_alerts')" id="p_scr_alerts"><div class="pnum">S-05</div><div><div class="ptitle">Alerts / Notifications</div><div class="pdesc">Colour-coded · max 2/day</div></div></div>
+  <div class="pstep" onclick="go('scr_reachOut')" id="p_scr_reachOut"><div class="pnum">S-07 ✦</div><div><div class="ptitle">Reach Out</div><div class="pdesc">Active crisis button</div></div></div>
+  <div class="pstep" onclick="go('scr_crisisContacts')" id="p_scr_crisisContacts"><div class="pnum">S-07c ✦</div><div><div class="ptitle">Crisis Contacts</div><div class="pdesc">Parents + counsellor + helplines notified</div></div></div>
+  <div class="pstep" onclick="go('scr_messageThread')" id="p_scr_messageThread"><div class="pnum">S-08 ✦</div><div><div class="ptitle">Message Thread</div><div class="pdesc">Working send + voice button</div></div></div>
+  <div class="pstep" onclick="go('scr_notifSettings')" id="p_scr_notifSettings"><div class="pnum">S-09 ✦</div><div><div class="ptitle">Notification Settings</div><div class="pdesc">Reminders + alert preferences</div></div></div>
+  <div class="pstep" onclick="go('scr_counsellorMatch')" id="p_scr_counsellorMatch"><div class="pnum">S-10 ✦</div><div><div class="ptitle">Counsellor Matching</div><div class="pdesc">Auto-recommend by faculty</div></div></div>
+  <div class="pstep" onclick="go('scr_bookSlot')" id="p_scr_bookSlot"><div class="pnum">S-11 ✦</div><div><div class="ptitle">Appointment Slot Picker</div><div class="pdesc">Date · time · in-person / online</div></div></div>
+  <div class="pstep" onclick="go('scr_bookConfirm')" id="p_scr_bookConfirm"><div class="pnum">S-12 ✦</div><div><div class="ptitle">Booking Confirmation</div><div class="pdesc">Success state</div></div></div>
+  <div class="pstep" onclick="go('scr_settings')" id="p_scr_settings"><div class="pnum">S-13 ✦</div><div><div class="ptitle">Student Settings</div><div class="pdesc">Logout button replaces withdraw consent</div></div></div>
+
+  <div class="psec">⚙️ INTEGRATIONS</div>
+  <div class="pstep" onclick="go('scr_wearable')" id="p_scr_wearable"><div class="pnum">INT-02</div><div><div class="ptitle">Wearable Setup</div><div class="pdesc">Fitbit · Apple · Google · Garmin</div></div></div>
+  <div class="pstep" onclick="go('scr_wearableOTP')" id="p_scr_wearableOTP"><div class="pnum">W-OTP</div><div><div class="ptitle">Wearable OTP Verify</div><div class="pdesc">6-digit device code</div></div></div>
+  <div class="pstep" onclick="go('scr_socialSetup')" id="p_scr_socialSetup"><div class="pnum">INT-03</div><div><div class="ptitle">Social Media Setup</div><div class="pdesc">4 platforms · posting frequency only</div></div></div>
+
+  <div class="psec">👨‍🏫 LECTURER SCREENS</div>
+  <div class="pstep" onclick="go('scr_lecturerDash')" id="p_scr_lecturerDash"><div class="pnum">L-01</div><div><div class="ptitle">Lecturer Dashboard</div><div class="pdesc">Module switcher · notification bell</div></div></div>
+  <div class="pstep" onclick="go('scr_lecturerNotifs')" id="p_scr_lecturerNotifs"><div class="pnum">L-N ✦</div><div><div class="ptitle">Lecturer Notifications</div><div class="pdesc">Referral confirmation from counsellor</div></div></div>
+  <div class="pstep" onclick="go('scr_studentList')" id="p_scr_studentList"><div class="pnum">L-02</div><div><div class="ptitle">Student Engagement List</div><div class="pdesc">Academic only · RBAC</div></div></div>
+  <div class="pstep" onclick="go('scr_referralForm')" id="p_scr_referralForm"><div class="pnum">L-03</div><div><div class="ptitle">Referral Form</div><div class="pdesc">Anonymous referral to counsellor</div></div></div>
+  <div class="pstep" onclick="go('scr_referralConfirm')" id="p_scr_referralConfirm"><div class="pnum">L-04 ✦</div><div><div class="ptitle">Referral Confirmation</div><div class="pdesc">Success state</div></div></div>
+  <div class="pstep" onclick="go('scr_lecturerSettings')" id="p_scr_lecturerSettings"><div class="pnum">L-05 ✦</div><div><div class="ptitle">Lecturer Settings</div><div class="pdesc">Password · module switch · logout</div></div></div>
+
+  <div class="psec">💬 COUNSELLOR SCREENS</div>
+  <div class="pstep" onclick="go('scr_counsellorDash')" id="p_scr_counsellorDash"><div class="pnum">C-01</div><div><div class="ptitle">Counsellor Dashboard</div><div class="pdesc">Crisis + referral notifications</div></div></div>
+  <div class="pstep" onclick="go('scr_counsellorNotifs')" id="p_scr_counsellorNotifs"><div class="pnum">C-N ✦</div><div><div class="ptitle">Counsellor Notifications</div><div class="pdesc">Crisis alert + referral received</div></div></div>
+  <div class="pstep" onclick="go('scr_counsellorStudents')" id="p_scr_counsellorStudents"><div class="pnum">C-02</div><div><div class="ptitle">Student Well-being Profiles</div><div class="pdesc">Risk · attendance · sleep trends</div></div></div>
+  <div class="pstep" onclick="go('scr_cohortAnalytics')" id="p_scr_cohortAnalytics"><div class="pnum">C-03</div><div><div class="ptitle">Cohort Analytics</div><div class="pdesc">Working Faculty / Year / Time filters</div></div></div>
+  <div class="pstep" onclick="go('scr_counsellorCalendar')" id="p_scr_counsellorCalendar"><div class="pnum">C-04 ✦</div><div><div class="ptitle">Appointments Calendar</div><div class="pdesc">Set Availability + Block Time</div></div></div>
+  <div class="pstep" onclick="go('scr_setAvailability')" id="p_scr_setAvailability"><div class="pnum">C-04a ✦</div><div><div class="ptitle">Set Availability</div><div class="pdesc">Calendar + time slot selection</div></div></div>
+  <div class="pstep" onclick="go('scr_blockTime')" id="p_scr_blockTime"><div class="pnum">C-04b ✦</div><div><div class="ptitle">Block Time</div><div class="pdesc">Reason · date range · time range</div></div></div>
+  <div class="pstep" onclick="go('scr_counsellorMessages')" id="p_scr_counsellorMessages"><div class="pnum">C-05 ✦</div><div><div class="ptitle">Messages</div><div class="pdesc">Student threads</div></div></div>
+  <div class="pstep" onclick="go('scr_counsellorChat')" id="p_scr_counsellorChat"><div class="pnum">C-06 ✦</div><div><div class="ptitle">Counsellor Chat</div><div class="pdesc">Working send + voice</div></div></div>
+  <div class="pstep" onclick="go('scr_counsellorSettings')" id="p_scr_counsellorSettings"><div class="pnum">C-07 ✦</div><div><div class="ptitle">Counsellor Settings</div><div class="pdesc">Password · notifications · logout</div></div></div>
+
+  <div class="psec">👨‍👩‍👧 PARENT SCREENS</div>
+  <div class="pstep" onclick="go('scr_parentDash')" id="p_scr_parentDash"><div class="pnum">P-01</div><div><div class="ptitle">Parent Dashboard</div><div class="pdesc">Linked student · crisis alert button</div></div></div>
+  <div class="pstep" onclick="go('scr_parentAlert')" id="p_scr_parentAlert"><div class="pnum">P-02</div><div><div class="ptitle">Critical Alert</div><div class="pdesc">Emergency triggered · contact info</div></div></div>
+  <div class="pstep" onclick="go('scr_parentConsent')" id="p_scr_parentConsent"><div class="pnum">P-03</div><div><div class="ptitle">Notification Preferences</div><div class="pdesc">Critical only vs. weekly summary</div></div></div>
+
+  <div class="pfooter">
+    EduGuardian — Interactive Prototype · v4 · CST3391<br>
+    M.G. Amasha Shehani · M01118087<br>
+    Middlesex University London<br>
+    ✦ = New / Updated in v4
+  </div>
+</div>
+
+</div><!-- /wrapper -->
+
+<script>
+/* ═══ NAVIGATION ═══ */
+let current = 'scr_splash';
+function go(id){
+  document.querySelectorAll('.screen').forEach(s=>s.classList.remove('show'));
+  const t=document.getElementById(id);
+  if(t){t.classList.add('show');current=id;updatePanel(id);}
+}
+function updatePanel(id){
+  document.querySelectorAll('.pstep').forEach(s=>s.classList.remove('cur'));
+  const m=document.getElementById('p_'+id);
+  if(m){m.classList.add('cur');m.scrollIntoView({behavior:'smooth',block:'nearest'});}
+}
+
+/* ═══ CAROUSEL ═══ */
+const slides=[
+  {ico:'🎓',t:'What is EduGuardian?',d:"An early detection system identifying students at risk of burnout and dropout before it's too late."},
+  {ico:'🛡',t:'Your safety, our priority',d:'Combines attendance, submission data, and optional well-being signals into a personalised risk score.'},
+  {ico:'🔒',t:'Your data is safe',d:'Role-based access ensures your personal data is only visible to you and your assigned counsellor. GDPR aligned.'},
+  {ico:'🧘',t:'Reduce your stress',d:'EduGuardian gives you reminders, guidance and immediate access to support — all in one app.'}
+];
+let si=0;
+setInterval(()=>{
+  si=(si+1)%4;
+  document.getElementById('cico').textContent=slides[si].ico;
+  document.getElementById('ctitle').textContent=slides[si].t;
+  document.getElementById('ctext').textContent=slides[si].d;
+  for(let i=0;i<4;i++){const d=document.getElementById('d'+i);if(d)d.className='dot'+(i===si?' on':'');}
+},3200);
+
+/* ═══ CONSENT TOGGLE ═══ */
+function tglConsent(row){
+  const c=row.querySelector('.ccheck');
+  if(!c||c.classList.contains('locked'))return;
+  c.classList.toggle('on');
+}
+
+/* ═══ TOGGLE SWITCH ═══ */
+function tglToggle(row){
+  const t=row.querySelector('.tog');
+  if(t&&!t.classList.contains('locked'))t.classList.toggle('on');
+}
+
+/* ═══ OTP AUTO-ADVANCE ═══ */
+function otpNext(inp){
+  if(inp.value.length===1){
+    const n=inp.nextElementSibling;
+    if(n&&n.classList.contains('obox'))n.focus();
+  }
+}
+
+/* ═══ SLOT / MODE SELECTION ═══ */
+function selSlot(b){
+  if(b.classList.contains('booked')||b.classList.contains('blocked'))return;
+  b.closest('.slot-grid').querySelectorAll('.slot:not(.booked):not(.blocked)').forEach(s=>s.classList.remove('sel'));
+  b.classList.toggle('sel');
+}
+function selDay(b){
+  b.closest('.week').querySelectorAll('.day').forEach(d=>d.classList.remove('sel'));
+  b.classList.add('sel');
+}
+function selMode(m){
+  document.getElementById('modeInP').classList.toggle('sel',m==='in');
+  document.getElementById('modeOnl').classList.toggle('sel',m==='online');
+}
+function setUrg(b,level){
+  b.closest('.urg-row').querySelectorAll('.urb').forEach(u=>u.classList.remove('sel'));
+  b.classList.add('sel');
+}
+
+/* ═══ CALENDAR CELL TOGGLE ═══ */
+function toggleCalCell(cell){
+  if(cell.classList.contains('today'))return;
+  if(cell.classList.contains('has-appt')){cell.classList.remove('has-appt');cell.classList.add('blocked');}
+  else if(cell.classList.contains('blocked')){cell.classList.remove('blocked');}
+  else{cell.classList.add('has-appt');}
+}
+
+/* ═══ ANALYTICS FILTER ═══ */
+const analyticsData={
+  faculty:{title:'Risk by Faculty — Week 9',bars:[32,65,82,45,38],labels:['Science','Arts','Eng.','Law','Med.'],rows:[
+    {label:'Engineering',pct:32,color:'red'},
+    {label:'Science',pct:18,color:'teal'},
+    {label:'Arts',pct:24,color:'amber'},
+    {label:'Law',pct:15,color:'teal'},
+  ]},
+  year:{title:'Risk by Year Group — Week 9',bars:[22,45,68,55,38],labels:['Yr 1','Yr 2','Yr 3','Yr 4','PG'],rows:[
+    {label:'Year 1',pct:22,color:'teal'},
+    {label:'Year 2',pct:45,color:'amber'},
+    {label:'Year 3',pct:68,color:'red'},
+    {label:'Year 4',pct:55,color:'amber'},
+  ]},
+  time:{title:'Risk Trend — 12 Weeks',bars:[40,45,55,72,82,65,55,48,42,38,35,30],labels:['Wk 1','Wk 4','Wk 8','Now'],rows:[
+    {label:'Current week',pct:30,color:'teal'},
+    {label:'Last month avg',pct:52,color:'amber'},
+    {label:'Peak (Wk 5)',pct:82,color:'red'},
+    {label:'Semester avg',pct:48,color:'amber'},
+  ]}
+};
+function filterAnalytics(btn,type){
+  document.querySelectorAll('.filter-btn').forEach(b=>b.classList.remove('active'));
+  btn.classList.add('active');
+  const d=analyticsData[type];
+  const barColors=['teal','amber','red','teal','teal','amber','teal','red','teal','teal','teal','teal'];
+  const barsHtml=d.bars.map((h,i)=>{
+    const pct=Math.min(h,100);
+    const col=pct>70?'var(--red)':pct>45?'var(--amber)':'var(--teal)';
+    const bgCol=pct>70?'var(--red-l)':pct>45?'var(--amber-l)':'var(--teal-l)';
+    return `<div class="bar" style="height:${pct}%;background:${bgCol};border:2px solid ${col};"></div>`;
+  }).join('');
+  const labelsHtml=`<span>${d.labels[0]}</span><span>${d.labels[Math.floor(d.labels.length/2)]||''}</span><span>${d.labels[d.labels.length-1]}</span>`;
+  const rowsHtml=d.rows.map(r=>{
+    const col=r.color==='red'?'var(--red)':r.color==='amber'?'var(--amber)':'var(--teal)';
+    const pc='prog-'+r.color;
+    return `<div><div style="display:flex;justify-content:space-between;font-size:12px;margin-bottom:4px;"><span>${r.label}</span><span style="font-weight:700;color:${col};">${r.pct}% at risk</span></div><div class="prog"><div class="prog-fill ${pc}" style="width:${r.pct}%;"></div></div></div>`;
+  }).join('');
+  document.getElementById('analyticsContent').innerHTML=`
+    <div class="shdr"><h3>${d.title}</h3></div>
+    <div class="card" style="padding:16px;">
+      <div class="barchart">${barsHtml}</div>
+      <div style="display:flex;justify-content:space-between;font-size:9px;color:var(--muted);margin-top:4px;">${labelsHtml}</div>
+    </div>
+    <div class="shdr"><h3>Distribution</h3></div>
+    <div class="card"><div style="display:flex;flex-direction:column;gap:8px;">${rowsHtml}</div></div>
+  `;
+}
+
+/* ═══ WORKING MESSAGE SEND (Student) ═══ */
+let isRecording=false;
+function sendMsg(){
+  const inp=document.getElementById('msgInput');
+  const text=inp.value.trim();
+  if(!text)return;
+  const container=document.getElementById('msgContainer');
+  const bubble=document.createElement('div');
+  bubble.className='mrow out';
+  bubble.innerHTML=`<div class="mbub out">${text}</div>`;
+  container.appendChild(bubble);
+  inp.value='';
+  const scroll=document.getElementById('msgScroll');
+  scroll.scrollTop=scroll.scrollHeight;
+  // Auto-reply after 1.5s
+  setTimeout(()=>{
+    const reply=document.createElement('div');
+    reply.className='mrow';
+    reply.innerHTML=`<div class="mav" style="background:var(--amber);">KS</div><div class="mbub in">Thank you for sharing that. I'll get back to you shortly. 😊</div>`;
+    container.appendChild(reply);
+    scroll.scrollTop=scroll.scrollHeight;
+  },1500);
+}
+function toggleVoice(){
+  isRecording=!isRecording;
+  const btn=document.getElementById('voiceBtn');
+  if(isRecording){
+    btn.textContent='⏹️';btn.style.background='var(--red-l)';btn.style.borderColor='var(--red)';
+    btn.title='Recording… tap to stop';
+  } else {
+    btn.textContent='🎙️';btn.style.background='var(--teal-l)';btn.style.borderColor='var(--teal-m)';
+    btn.title='Voice message';
+    // Simulate sending voice message
+    const container=document.getElementById('msgContainer');
+    const vMsg=document.createElement('div');
+    vMsg.className='mrow out';
+    vMsg.innerHTML=`<div class="mbub out" style="display:flex;align-items:center;gap:8px;">🎙️ <span style="font-size:12px;">Voice message · 0:08</span></div>`;
+    container.appendChild(vMsg);
+    document.getElementById('msgScroll').scrollTop=document.getElementById('msgScroll').scrollHeight;
+  }
+}
+
+/* ═══ WORKING MESSAGE SEND (Counsellor) ═══ */
+let cRecording=false;
+function sendCMsg(){
+  const inp=document.getElementById('cMsgInput');
+  const text=inp.value.trim();
+  if(!text)return;
+  const container=document.getElementById('cMsgContainer');
+  const bubble=document.createElement('div');
+  bubble.className='mrow out';
+  bubble.innerHTML=`<div class="mbub out">${text}</div>`;
+  container.appendChild(bubble);
+  inp.value='';
+  document.getElementById('cMsgScroll').scrollTop=9999;
+}
+function toggleCVoice(){
+  cRecording=!cRecording;
+  if(!cRecording){
+    const container=document.getElementById('cMsgContainer');
+    const vMsg=document.createElement('div');
+    vMsg.className='mrow out';
+    vMsg.innerHTML=`<div class="mbub out" style="display:flex;align-items:center;gap:8px;">🎙️ <span style="font-size:12px;">Voice message · 0:06</span></div>`;
+    container.appendChild(vMsg);
+    document.getElementById('cMsgScroll').scrollTop=9999;
+  }
+}
+
+updatePanel('scr_splash');
+</script>
+</body>
+</html>
